@@ -5,7 +5,6 @@ from rest_framework.response import Response
 from classroom.models import Classroom, Block
 from timetable.models import Timetable
 from booking.models import Booking
-from datetime import datetime
 from django import forms
 
 class AvailabilityForm(forms.Form):

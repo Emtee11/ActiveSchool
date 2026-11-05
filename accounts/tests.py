@@ -9,6 +9,7 @@ class AccountsModelTests(TestCase):
 
     def test_teacher_profile_creation(self):
         profile = TeacherProfile.objects.get(user=self.teacher)
+        self.assertEqual(profile.user, self.teacher)
         self.assertTrue(hasattr(self.teacher, 'teacherprofile'))
 
     def test_student_profile_creation(self):

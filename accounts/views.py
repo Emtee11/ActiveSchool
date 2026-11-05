@@ -2,10 +2,9 @@ from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib import messages
-from .models import TeacherProfile, StudentProfile, Event
+from .models import Event
 from .utils import is_teacher, is_admin
 from timetable.models import Timetable
-from classroom.models import Classroom
 from booking.models import Booking
 from .forms import ProfileForm, StudentProfileForm, EventForm, BookingForm
 from datetime import date

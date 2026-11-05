@@ -1,0 +1,15 @@
+[run]
+source = .
+omit =
+    */migrations/*
+    */tests.py
+    */tests/*
+    */test_*.py
+    manage.py
+    scripts/*
+    .venv/*
+    venv/*
+
+[report]
+show_missing = True
+skip_empty = True
