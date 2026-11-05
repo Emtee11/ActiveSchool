@@ -8,6 +8,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAdminUser
 from .models import Booking
 from .serializers import BookingSerializer
+from .services import save_if_free
 from accounts.utils import is_admin
 from accounts.forms import BookingForm  # Corrected import
 
@@ -22,22 +23,13 @@ def booking_create_view(request):
         if form.is_valid():
             booking = form.save(commit=False)
             booking.user = request.user
-            # Check for conflicting bookings
-            conflicts = Booking.objects.filter(
-                classroom=booking.classroom,
-                date=booking.date,
-                start_time__lt=booking.end_time,
-                end_time__gt=booking.start_time,
-                status='approved'
-            )
-            if conflicts.exists():
-                messages.error(request, 'This classroom is already booked for the selected time.')
-            else:
-                # Set status based on user role (auto-approve for teachers)
-                booking.status = 'approved' if request.user.is_staff else 'pending'
-                booking.save()
+            # Set status based on user role (auto-approve for teachers). The conflict
+            # check and the save happen together so two requests cannot both succeed.
+            status = 'approved' if request.user.is_staff else 'pending'
+            if save_if_free(booking, status=status):
                 messages.success(request, 'Booking request submitted successfully.')
                 return redirect('booking:booking-list')
+            messages.error(request, 'This classroom is already booked for the selected time.')
         else:
             messages.error(request, 'Error creating booking. Please check the form.')
     else:

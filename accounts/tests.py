@@ -19,8 +19,8 @@ class AccountsModelTests(TestCase):
     def test_event_creation(self):
         event = Event.objects.create(
             title='Test Event',
-            start_date='2025-05-05T10:00:00',
-            end_date='2025-05-05T12:00:00',
+            start_date='2025-05-05T10:00:00Z',
+            end_date='2025-05-05T12:00:00Z',
             visibility='public',
             created_by=self.user
         )

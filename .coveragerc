@@ -5,8 +5,10 @@ omit =
     */tests.py
     */tests/*
     */test_*.py
+    */testing.py
     manage.py
     scripts/*
+    benchmarks/*
     .venv/*
     venv/*
 
