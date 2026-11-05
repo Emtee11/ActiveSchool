@@ -26,12 +26,12 @@ from radon.raw import analyze
 
 SKIP_DIRS = {
     '.venv', 'venv', 'migrations', 'static', 'templates', 'staticfiles',
-    'media', '__pycache__', '.git', 'scripts', 'docs', '.github',
+    'media', '__pycache__', '.git', 'scripts', 'benchmarks', 'docs', '.github',
 }
 
 
 def is_test_file(path: Path) -> bool:
-    return path.name == 'tests.py' or path.name.startswith('test_') or 'tests' in path.parts
+    return path.name in ('tests.py', 'testing.py') or path.name.startswith('test_') or 'tests' in path.parts
 
 
 def python_files(root: Path):
@@ -85,7 +85,7 @@ def run(cmd, cwd, env=None):
 def dynamic_metrics(root: Path) -> dict:
     data_file = root / '.coverage.metrics'
     env = {'COVERAGE_FILE': str(data_file)}
-    omit = '*/migrations/*,*/tests.py,*/tests/*,*/test_*.py,manage.py,scripts/*,.venv/*'
+    omit = '*/migrations/*,*/tests.py,*/tests/*,*/test_*.py,*/testing.py,manage.py,scripts/*,benchmarks/*,.venv/*'
     result = run(
         [sys.executable, '-m', 'coverage', 'run', f'--source={root}', f'--omit={omit}',
          'manage.py', 'test', '--noinput'],

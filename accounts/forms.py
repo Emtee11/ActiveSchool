@@ -47,6 +47,19 @@ class BookingForm(forms.ModelForm):
         widget=forms.TimeInput(attrs={'type': 'time', 'class': 'w-full p-3 border rounded-lg'})
     )
 
+    def __init__(self, *args, user=None, **kwargs):
+        # booking.views passes the requesting user. Accepting it here fixes a crash
+        # (TypeError) that made the booking page return HTTP 500 for every user.
+        self.user = user
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get('start_time'), cleaned.get('end_time')
+        if start and end and end <= start:
+            self.add_error('end_time', 'The end time must be after the start time.')
+        return cleaned
+
     class Meta:
         model = Booking
         fields = ['classroom', 'date', 'start_time', 'end_time']

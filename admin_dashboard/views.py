@@ -43,7 +43,7 @@ def admin_dashboard_view(request):
     empty_classrooms = Classroom.objects.filter(status='free').count()
     occupied_classrooms = Classroom.objects.filter(status='occupied').count()
     pending_bookings = Booking.objects.filter(status='pending').count()
-    upcoming_events = Event.objects.filter(start_date__gte=datetime.now()).select_related('created_by').order_by('start_date')[:5]
+    upcoming_events = Event.objects.filter(start_date__gte=timezone.now()).select_related('created_by').order_by('start_date')[:5]
     blocks = Block.objects.all()
     days = [choice[0] for choice in Timetable.DAY_CHOICES]
     context = {

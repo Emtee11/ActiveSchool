@@ -6,6 +6,7 @@ from .models import Event
 from .utils import is_teacher, is_admin
 from timetable.models import Timetable
 from booking.models import Booking
+from booking.services import save_if_free
 from .forms import ProfileForm, StudentProfileForm, EventForm, BookingForm
 from datetime import date
 
@@ -75,19 +76,10 @@ def booking_create_view(request):
         if form.is_valid():
             booking = form.save(commit=False)
             booking.user = request.user
-            conflicts = Booking.objects.filter(
-                classroom=booking.classroom,
-                date=booking.date,
-                start_time__lt=booking.end_time,
-                end_time__gt=booking.start_time,
-                status='approved'
-            )
-            if conflicts.exists():
-                messages.error(request, 'This classroom is already booked for the selected time.')
-            else:
-                booking.save()
+            if save_if_free(booking):
                 messages.success(request, 'Booking request submitted successfully.')
                 return redirect('booking:booking-list')
+            messages.error(request, 'This classroom is already booked for the selected time.')
         else:
             messages.error(request, 'Error creating booking. Please check the form.')
     else:

@@ -1,0 +1,32 @@
+{
+  "requests": 162,
+  "pages": 54,
+  "crashes": 5,
+  "crashed": [
+    {
+      "role": "teacher",
+      "path": "/admin-dashboard/api/events/",
+      "status": 500
+    },
+    {
+      "role": "admin",
+      "path": "/admin-dashboard/api/events/",
+      "status": 500
+    },
+    {
+      "role": "student",
+      "path": "/booking/create/",
+      "status": 500
+    },
+    {
+      "role": "teacher",
+      "path": "/booking/create/",
+      "status": 500
+    },
+    {
+      "role": "admin",
+      "path": "/booking/create/",
+      "status": 500
+    }
+  ]
+}

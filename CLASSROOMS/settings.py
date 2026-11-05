@@ -1,5 +1,6 @@
 from pathlib import Path
 import os
+import tempfile
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -65,6 +66,19 @@ DATABASES = {
     'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
+        'OPTIONS': {
+            # Start every atomic block with BEGIN IMMEDIATE so that concurrent
+            # writers queue for the lock instead of failing with "database is
+            # locked" when a read transaction tries to upgrade to a write.
+            'transaction_mode': 'IMMEDIATE',
+            # Seconds a writer waits for the lock before giving up.
+            'timeout': 20,
+        },
+        # The concurrency tests use real threads. SQLite's default in-memory test
+        # database uses shared-cache mode, which raises table level "locked"
+        # errors that ignore the timeout, so tests use a temporary file instead.
+        # The process id keeps the name unique and Django deletes it afterwards.
+        'TEST': {'NAME': Path(tempfile.gettempdir()) / f'activeschool_test_{os.getpid()}.sqlite3'},
     }
 }
 
