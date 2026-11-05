@@ -16,6 +16,7 @@ urlpatterns = [
     path('classrooms/', include('classroom.urls', namespace='classroom')),
     path('timetable/', include('timetable.urls', namespace='timetable')),
     path('booking/', include('booking.urls', namespace='booking')),
+    path('activities/', include('activities.urls', namespace='activities')),
     path('', home_redirect_view, name='home'),
     path('toggle-dark-mode/', toggle_dark_mode, name='toggle_dark_mode'),  # <-- Add this line
 ]

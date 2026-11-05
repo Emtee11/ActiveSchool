@@ -11,6 +11,12 @@
             <li><a href="{% url 'home' %}" class="hover:text-blue-600">Home</a></li>
             {% if user.is_authenticated %}
             <li><a href="{% url 'booking:booking-list' %}" class="hover:text-blue-600">My Bookings</a></li>
+            <li><a href="{% url 'activities:list' %}" class="hover:text-blue-600">Activities</a></li>
+            {% if user.is_staff %}
+            <li><a href="{% url 'activities:manage' %}" class="hover:text-blue-600">Manage Activities</a></li>
+            {% else %}
+            <li><a href="{% url 'activities:mine' %}" class="hover:text-blue-600">My Activities</a></li>
+            {% endif %}
             {% if user.is_superuser %}
             <li><a href="{% url 'admin_dashboard:admin-dashboard' %}" class="hover:text-blue-600">Admin Dashboard</a></li>
             {% elif user.is_staff %}
@@ -36,6 +42,7 @@
     <ul class="mt-12">
         <li><a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}">🏠 Home</a></li>
         {% if user.is_authenticated %}
+        <li><a href="{% url 'activities:list' %}" class="{% if request.path == '/activities/' %}active{% endif %}">🏅 Activities</a></li>
         {% if user.is_superuser %}
         <li><a href="{% url 'admin_dashboard:admin-dashboard' %}" class="{% if 'admin-dashboard' in request.path %}active{% endif %}">📊 Admin Dashboard</a></li>
         {% elif user.is_staff %}
