@@ -1,0 +1,26 @@
+{
+  "data": "synthetic (activities/synthetic.py)",
+  "recommendations": {
+    "students_per_run": 300,
+    "runs": 5,
+    "k": 3,
+    "model_hit_rate_percent": 76.75,
+    "popularity_hit_rate_percent": 38.48
+  },
+  "forecasting": {
+    "series": 60,
+    "weeks": 52,
+    "train_weeks": 36,
+    "test_weeks": 16,
+    "model_mae": 4.981,
+    "naive_mae": 5.772,
+    "error_reduction_percent": 13.71,
+    "series_where_model_beats_naive": 48,
+    "models_chosen": {
+      "damped trend": 8,
+      "exponential smoothing": 46,
+      "moving average": 4,
+      "naive": 2
+    }
+  }
+}
