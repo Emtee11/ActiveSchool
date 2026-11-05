@@ -1,0 +1,91 @@
+{
+  "size": {
+    "baseline_production_sloc": 1263,
+    "enhanced_production_sloc": 2756,
+    "net_new_production_sloc": 1493,
+    "net_new_ksloc": 1.493,
+    "test_sloc_added": 1616
+  },
+  "assumed_monthly_cost_gbp": 3000.0,
+  "drivers": {
+    "RELY": 1.0,
+    "DATA": 1.0,
+    "CPLX": 1.0,
+    "TIME": 1.0,
+    "STOR": 1.0,
+    "VIRT": 1.0,
+    "TURN": 1.0,
+    "ACAP": 1.0,
+    "AEXP": 1.0,
+    "PCAP": 1.0,
+    "VEXP": 1.0,
+    "LEXP": 1.0,
+    "MODP": 1.0,
+    "TOOL": 1.0,
+    "SCED": 1.0
+  },
+  "enhancement": [
+    {
+      "mode": "organic",
+      "basic_effort_pm": 3.66,
+      "basic_schedule_months": 4.09,
+      "basic_average_staff": 0.89,
+      "basic_cost": 10967,
+      "intermediate_effort_pm": 4.87,
+      "intermediate_cost": 14623,
+      "eaf": 1.0
+    },
+    {
+      "mode": "semi-detached",
+      "basic_effort_pm": 4.7,
+      "basic_schedule_months": 4.3,
+      "basic_average_staff": 1.09,
+      "basic_cost": 14099,
+      "intermediate_effort_pm": 4.7,
+      "intermediate_cost": 14099,
+      "eaf": 1.0
+    },
+    {
+      "mode": "embedded",
+      "basic_effort_pm": 5.82,
+      "basic_schedule_months": 4.39,
+      "basic_average_staff": 1.33,
+      "basic_cost": 17470,
+      "intermediate_effort_pm": 4.53,
+      "intermediate_cost": 13588,
+      "eaf": 1.0
+    }
+  ],
+  "whole_system": [
+    {
+      "mode": "organic",
+      "basic_effort_pm": 6.96,
+      "basic_schedule_months": 5.23,
+      "basic_average_staff": 1.33,
+      "basic_cost": 20875,
+      "intermediate_effort_pm": 9.28,
+      "intermediate_cost": 27833,
+      "eaf": 1.0
+    },
+    {
+      "mode": "semi-detached",
+      "basic_effort_pm": 9.34,
+      "basic_schedule_months": 5.46,
+      "basic_average_staff": 1.71,
+      "basic_cost": 28013,
+      "intermediate_effort_pm": 9.34,
+      "intermediate_cost": 28013,
+      "eaf": 1.0
+    },
+    {
+      "mode": "embedded",
+      "basic_effort_pm": 12.15,
+      "basic_schedule_months": 5.56,
+      "basic_average_staff": 2.19,
+      "basic_cost": 36455,
+      "intermediate_effort_pm": 9.45,
+      "intermediate_cost": 28354,
+      "eaf": 1.0
+    }
+  ]
+}

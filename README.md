@@ -1,262 +1,139 @@
-# 🏫 College Classroom Management System
+# ActiveSchool: Intelligent Extracurricular Booking Platform
 
-[![Django](https://img.shields.io/badge/Django-4.2-brightgreen)](https://www.djangoproject.com/)
-[![DRF](https://img.shields.io/badge/Django_REST-3.15-blue)](https://www.django-rest-framework.org/)
-[![GitHub Issues](https://img.shields.io/badge/Report_Issues-Here-red)](https://github.com/Rakshak-D/CLASSROOMS/issues)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+ActiveSchool turns an existing open source room-booking application into a platform where
+students book places on extracurricular activities, and staff stay in charge of who gets in.
 
-A comprehensive Django-based solution for optimizing classroom resource management, featuring real-time analytics, conflict-free booking system, and multi-role access control.
+It is an **enhanced fork** of [Rakshak-D/CLASSROOMS](https://github.com/Rakshak-D/CLASSROOMS)
+(Django, MIT licence). The upstream project books rooms; this fork adds the activity
+domain, a booking engine that is safe under simultaneous requests, preference-based
+allocation, a waiting list, two small AI components and a quality pipeline.
+Two of the additions were already on the upstream project's own roadmap
+("Calendar Sync" and "AI-powered Booking Suggestions").
 
-![System Overview](https://via.placeholder.com/1500x600.png?text=Admin+Dashboard+Interface+Preview)
+> Built for the CN7021 Advanced Software Engineering group project. See
+> [docs/LEGAL_ETHICS.md](docs/LEGAL_ETHICS.md) for licensing, data protection and the
+> statement on AI-assisted development.
 
----
+## What was added
 
-## ✨ Key Features
+| Area | What it does | Evidence |
+|---|---|---|
+| **Race-safe booking** | Capacity is claimed with one atomic conditional `UPDATE`; database CHECK constraints refuse overbooking even if code is wrong. Room bookings use an atomic check-and-save. | 16 simultaneous requests for one room slot: original logic double-booked in **40 of 40** trials, fixed code in **0 of 40**. 25 students for 5 places: original **40 of 40**, fixed **0 of 40**. |
+| **Waiting list** | Students join a first-come queue when an activity is full; a cancellation promotes the next student automatically and emails them. | Unit, integration and concurrency tests. |
+| **Allocation engine** | Assigns places from ranked student choices with Google OR-Tools CP-SAT (capacity, per-student limit, no timetable clashes; fairness first, then preferences). First-come-first-served is kept as the baseline. | 200 students, 2 places each: covered **92.9% to 100%**, first choice **54.4% to 80.5%**. Proven optimal in under 0.3 s. |
+| **Recommendations** | Item-based collaborative filtering, with the activities that caused each suggestion. | Hit rate **76.8%** against **38.5%** for "most popular". |
+| **Demand forecast** | Picks the best of several simple models by rolling backtest and flags activities likely to fill. | **13.7%** lower error than "same as last week"; better on 48 of 60 series. |
+| **Integrations** | Email notifications, iCalendar (`.ics`) export, JSON API, live availability feed. | API and page tests. |
+| **Engineering quality** | Pinned dependencies, committed migrations, GitHub Actions CI, lint, complexity gate, 232 tests. | Tests **8 to 232**, coverage **57% to 90%**. |
+| **Upstream defects fixed** | The booking page and the events API returned HTTP 500; fresh clones could not run at all. | Crawl of every page: **5 crashes to 0**. |
 
-### 📊 Admin Dashboard
-- Real-time classroom utilization heatmaps
-- Faculty workload distribution charts
-- Instant booking approvals/rejections
-- System health monitoring
+The AI results were measured on **synthetic** data (see
+[docs/METRICS.md](docs/METRICS.md)); they show the methods work when real structure exists,
+not how they would score at a particular school.
 
-### 🗓️ Booking Management
-- Smart conflict detection algorithm
-- Multi-criteria availability search
-- Historical booking analysis
-- Automated email notifications
+## Quick start
 
-### ⏰ Timetable Operations
-- Bulk CSV/Excel import with validation
-- Interactive drag-drop timetable editor
-- Cross-platform export (PDF/CSV/Excel)
-- Teacher schedule optimization
-
-### 👨🎓 Student Portal
-- Real-time classroom status updates
-- Course timetable browser
-- Booking request submission
-- Mobile-first responsive design
-
-### 🔐 Security
-- Role-based access control (RBAC)
-- CSRF-protected API endpoints
-- Session timeout enforcement
-- Password complexity policies
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Python 3.9+
-- PostgreSQL 14+
-- Node.js 18+ (for frontend build)
+Developed and tested on Python 3.12.
 
 ```bash
-# Clone repository
-git clone https://github.com/Rakshak-D/CLASSROOMS.git
-cd CLASSROOMS
-
-# Set up environment
+git clone <your-fork-url> activeschool
+cd activeschool
 python -m venv .venv
-source .venv/bin/activate  # Linux/Mac
-.venv\Scripts\activate     # Windows
-
-# Install dependencies
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-# Configure environment
-echo "SECRET_KEY=your-secret-key" > .env
-echo "DEBUG=True" >> .env
-
-# Database setup
 python manage.py migrate
-python manage.py createsuperuser
-
-# Start server
+python manage.py seed_demo       # synthetic students, activities, past demand
 python manage.py runserver
 ```
 
-**Access Endpoints:**
-- Admin Dashboard: `http://localhost:8000/admin-dashboard/`
-- Teacher Portal: `http://localhost:8000/teacher/`
-- Student Portal: `http://localhost:8000/student/`
-- API Documentation: `http://localhost:8000/api/docs/`
+Open <http://127.0.0.1:8000/login/> and sign in with a demo account
+(password `activeschool-demo`, demo data only):
 
----
+| Account | Role | Where to go |
+|---|---|---|
+| `demo_student001` | Student (year 9) | `/activities/`, `/activities/mine/` |
+| `demo_teacher` | Staff | `/activities/manage/` (forecast and allocation) |
 
-## 🌐 System Overview
+The Django admin (`/admin/`) and the upstream admin dashboard (`/admin-dashboard/`) need a
+superuser. Create your own with `python manage.py createsuperuser`.
 
-### Architecture Diagram
-```mermaid
-graph TD
-    A[User] --> B{Authentication}
-    B -->|Admin| C[Analytics Dashboard]
-    B -->|Teacher| D[Booking Manager]
-    B -->|Student| E[Availability Checker]
-    C --> F[Reporting Engine]
-    D --> G[Conflict Detector]
-    E --> H[Timetable Viewer]
-    F --> I[(PostgreSQL)]
-    G --> I
-    H --> I
+Try the allocation from the command line (a preview changes nothing):
+
+```bash
+python manage.py allocate_activities --method fcfs      # first come, first served
+python manage.py allocate_activities --method optimal   # constraint solver
+python manage.py allocate_activities --apply            # create the bookings
+python manage.py audit_seats                            # verify the seat counters
 ```
 
-### Data Flow
-```mermaid
-sequenceDiagram
-    participant User
-    participant System
-    participant DB
-    
-    User->>System: Login Request
-    System->>DB: Authenticate
-    DB-->>System: User Data
-    System->>User: Render Dashboard
-    
-    User->>System: Booking Request
-    System->>System: Check Conflicts
-    alt Available
-        System->>DB: Create Booking
-        DB-->>System: Success
-        System->>User: Confirmation
-    else Conflict
-        System->>User: Suggest Alternatives
-    end
+## Pages and API
+
+| Path | Who | Purpose |
+|---|---|---|
+| `/activities/` | any user | browse activities, book or join the waiting list, live place counts |
+| `/activities/mine/` | student | my places, my ranked choices, calendar download |
+| `/activities/manage/` | staff | demand forecast, run or preview an allocation |
+| `/activities/api/activities/` | any user | activities with places and waiting list length |
+| `/activities/api/availability/` | any user | compact live counts (polled by the page) |
+| `POST /activities/api/activities/<id>/book/` | student | book (201 confirmed or waitlisted; 403, 404 or 409 with an error code) |
+| `POST /activities/api/enrolments/<id>/cancel/` | student | leave; reports promotions |
+| `GET /activities/api/enrolments/mine/` | student | my live places |
+| `GET /activities/api/enrolments/mine/calendar.ics` | student | iCalendar file, `?weeks=` 1 to 52 |
+| `GET/PUT /activities/api/preferences/` | student | ranked choices (at most 5) |
+| `GET /activities/api/recommendations/` | student | suggestions with reasons, `?k=` |
+| `POST /activities/api/allocate/` | staff | `method`, `max_activities`, `apply` (default is a preview) |
+| `GET /activities/api/forecast/` | staff | demand forecast per activity |
+
+The original room booking pages (`/booking/`, `/timetable/`, `/classrooms/`,
+`/admin-dashboard/`, `/public/`) are unchanged apart from the fixes listed above.
+
+## Quality checks
+
+```bash
+python manage.py test                                   # 232 tests
+coverage run manage.py test && coverage report          # coverage
+ruff check .                                            # lint
+python scripts/check_complexity.py --max 15             # complexity gate
+python scripts/smoke_pages.py .                         # request every page as 3 roles
+python scripts/collect_metrics.py .                     # tests, coverage, complexity, maintainability
+python scripts/cocomo.py                                # COCOMO estimate
+python benchmarks/bench_booking_race.py                 # simultaneous booking, original vs fixed
+python benchmarks/bench_allocation.py                   # allocation, FCFS vs optimised
+python benchmarks/bench_ai.py                           # recommendations and forecast
 ```
 
----
+GitHub Actions (`.github/workflows/ci.yml`) runs lint, system checks, a migrations check,
+the tests with an 85% coverage gate, the complexity gate and the metrics report on every
+push and pull request.
 
-## 🛠 Technology Stack
-
-| Component       | Technologies                                |
-|-----------------|--------------------------------------------|
-| **Frontend**    | HTML5, CSS3, JavaScript, Chart.js          |
-| **Backend**     | Django 4.2, Django REST Framework          |
-| **Database**    | PostgreSQL, SQLite (Development)           |
-| **Security**    | CSRF Tokens, HTTPS, PBKDF2 Hashing         |
-| **DevOps**      | Docker, Nginx, GitHub Actions              |
-| **Analytics**   | Pandas, Matplotlib, OpenPyXL               |
-
----
-
-## 📂 Repository Structure
+## Repository layout
 
 ```
-CLASSROOMS/
-├── accounts/          # Authentication system
-│   ├── models/        # Custom user models
-│   ├── auth/          # Authentication backends
-│   └── signals.py     # Profile signals
-├── analytics/         # Data analysis
-│   ├── reports/       # PDF generators
-│   └── visualizations # Chart templates
-├── booking/           # Reservation system
-│   ├── api/           # REST endpoints
-│   └── algorithms/    # Conflict detection
-├── classroom/         # Resource management
-│   ├── validators/    # Capacity checks
-│   └── fixtures/      # Initial data
-├── static/            # Static assets
-│   ├── js/            # Interactive components
-│   └── scss/          # Style preprocessing
-└── templates/         # UI components
-    ├── components/    # Reusable widgets
-    └── layouts/       # Page templates
+activities/            NEW  models, services, API, pages, commands, tests
+  services/            booking.py (race-safe booking, waiting list)
+                       allocation.py (pure algorithm), allocate.py (database glue)
+                       recommend.py, forecast.py, ical.py, notify.py
+  management/commands/ seed_demo, allocate_activities, audit_seats
+  tests/               unit, integration, system, regression and concurrency tests
+benchmarks/            NEW  reproducible before/after measurements
+booking/services.py    NEW  atomic room booking
+docs/                  features, architecture, testing, metrics, COCOMO, limitations, legal
+scripts/               metrics, complexity gate, page crawler, COCOMO
+accounts/ booking/ classroom/ timetable/ admin_dashboard/ public_views/   upstream apps
 ```
 
----
+## Documentation
 
-## 📝 Core Dependencies
+- [docs/FEATURES.md](docs/FEATURES.md): each added feature, how it works and where it lives
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): diagrams (components, data model, sequences)
+- [docs/TESTING.md](docs/TESTING.md): strategy, levels, defects found and fixed
+- [docs/METRICS.md](docs/METRICS.md): before and after measurements and benchmarks
+- [docs/COCOMO.md](docs/COCOMO.md): effort and cost estimate
+- [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md): what is not done or not verified
+- [docs/LEGAL_ETHICS.md](docs/LEGAL_ETHICS.md): licences, data protection, AI statement
 
-```text
-# Base Requirements
-Django==4.2.11
-djangorestframework==3.15.1
-pandas==2.2.1
-python-dotenv==1.0.0
+## Licence and attribution
 
-# Security
-bcrypt==4.0.1
-django-csp==3.1
-
-# Data Handling
-openpyxl==3.1.2
-python-dateutil==2.9.0
-```
-
----
-
-## 🐛 Issue Reporting
-
-[![GitHub Issues](https://img.shields.io/badge/Report_Issues-Here-red)](https://github.com/Rakshak-D/CLASSROOMS/issues)
-
-**Bug Report Template:**
-```markdown
-## Description
-[Clear explanation of the issue]
-
-## Reproduction Steps
-1. Navigate to...
-2. Click on...
-3. Observe...
-
-**Expected Behavior**  
-[Expected outcome]
-
-**Actual Behavior**  
-[Actual outcome]
-
-**Environment**  
-- OS: [e.g., Ubuntu 22.04]
-- Browser: [e.g., Firefox 120]
-- Django Version: 4.2.11
-
-**Additional Context**  
-[Screenshots/Logs]
-```
-
-**Issue Labels**  
-- `bug` - Functional errors
-- `feature` - New capability requests
-- `security` - Vulnerability reports
-- `docs` - Documentation improvements
-
----
-
-## 📜 License
-
-This project is licensed under the MIT License - see [LICENSE](LICENSE) for complete terms.
-
----
-
-## 📬 Contact & Support
-
-**Project Maintainer**  
-Rakshak D  
-📧 rakshakmce@gmail.com  
-🔗 [GitHub Profile](https://github.com/Rakshak-D)  
-
-
-## 🛠️ Development Roadmap
-
-### Next Milestones
-- 🗓️ Calendar Sync (iCal/Google)
-- 📱 Progressive Web App Conversion
-- 🤖 AI-powered Booking Suggestions
-- 🌐 Multi-language Support
-
-### Contribution Guide
-1. Fork repository
-2. Create feature branch (`git checkout -b feat/awesome-feature`)
-3. Commit changes (`git commit -am 'Add awesome feature'`)
-4. Push to branch (`git push origin feat/awesome-feature`)
-5. Open Pull Request
-
-**Code Standards**  
-- Follow PEP8 guidelines
-- Maintain 90%+ test coverage
-- Document complex algorithms
-- Use conventional commits
-
----
+MIT. The original work is Copyright (c) 2025 Rakshak D and its licence notice is kept in
+[LICENSE](LICENSE); the enhancements are released under the same licence.

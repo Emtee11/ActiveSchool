@@ -40,7 +40,7 @@ jobs:
       - name: Run tests with coverage
         run: |
           coverage run manage.py test --noinput
-          coverage report --fail-under=55
+          coverage report --fail-under=85
           coverage xml
 
       - name: Complexity gate

@@ -120,6 +120,10 @@ CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv("CSRF_TRUSTED_ORI
 SESSION_COOKIE_AGE = 1209600
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+# Transport security when DEBUG is off. Set DJANGO_SECURE_SSL_REDIRECT=false only if TLS
+# is terminated in front of Django and the app itself is reached over plain HTTP.
+SECURE_SSL_REDIRECT = not DEBUG and os.getenv('DJANGO_SECURE_SSL_REDIRECT', 'True').lower() in ('true', '1', 'yes')
+SECURE_HSTS_SECONDS = 0 if DEBUG else int(os.getenv('DJANGO_HSTS_SECONDS', '31536000'))
 
 # Booking confirmations and waiting list promotions are sent by email. The
 # console backend prints them during development; set EMAIL_BACKEND (and the

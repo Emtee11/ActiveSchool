@@ -1,0 +1,25 @@
+{
+  "project_dir": "enhanced ActiveSchool code (this repository)",
+  "production_files": 58,
+  "production_sloc": 2756,
+  "test_sloc": 1698,
+  "cc_blocks": 245,
+  "cc_average": 2.94,
+  "cc_max": 14,
+  "cc_blocks_above_10": 3,
+  "mi_average": 81.36,
+  "mi_minimum": 24.86,
+  "most_complex": [
+    "admin_dashboard/views.py:TimetableUploadView (CC 14)",
+    "admin_dashboard/views.py:post (CC 13)",
+    "activities/services/allocation.py:_constrain_student (CC 11)",
+    "activities/services/recommend.py:evaluate_leave_one_out (CC 10)",
+    "activities/services/allocation.py:allocate_fcfs (CC 10)"
+  ],
+  "tests_run": 232,
+  "tests_failed": 0,
+  "tests_errored": 0,
+  "tests_passed": 232,
+  "test_seconds": 33.229,
+  "coverage_percent": 89.94
+}
