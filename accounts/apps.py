@@ -5,4 +5,6 @@ class AccountsConfig(AppConfig):
     name = 'accounts'
 
     def ready(self):
-        import accounts.signals
+        # Imported for its side effect: it registers the signal receivers that
+        # create a profile whenever a user is created.
+        import accounts.signals  # noqa: F401
