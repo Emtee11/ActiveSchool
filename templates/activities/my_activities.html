@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}My activities{% endblock %}
+{% block content %}
+<div class="container mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6">My activities</h1>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="card">
+            <h3>My places</h3>
+            <table class="w-full">
+                <thead><tr><th>Activity</th><th>When</th><th>Status</th><th></th></tr></thead>
+                <tbody>
+                    {% for enrolment in enrolments %}
+                    <tr>
+                        <td>{{ enrolment.activity.name }}</td>
+                        <td>{{ enrolment.activity.day }}, {{ enrolment.activity.start_time|time:"H:i" }}</td>
+                        <td>{% if enrolment.status == 'confirmed' %}Confirmed{% else %}Waiting list, number {{ enrolment.waitlist_position }}{% endif %}</td>
+                        <td>
+                            <form method="post" action="{% url 'activities:cancel' enrolment.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Leave</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="4" class="text-center">You have no places yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            <p class="mt-4">
+                <a href="{% url 'activities:list' %}" class="btn btn-primary btn-sm">Browse activities</a>
+                <a href="{% url 'activities:api-calendar' %}" class="btn btn-secondary btn-sm">Add to my calendar (.ics)</a>
+            </p>
+        </div>
+
+        <div class="card">
+            <h3>My choices for allocation</h3>
+            <p>Rank up to five activities, favourite first. When places are limited, staff can run an allocation that
+               gives as many students as possible their best choices fairly.</p>
+            <form method="post" action="{% url 'activities:save-preferences' %}">
+                {% csrf_token %}
+                {% for slot in slots %}
+                <p>
+                    <label for="rank_{{ slot.rank }}">Choice {{ slot.rank }}</label>
+                    <select name="rank_{{ slot.rank }}" id="rank_{{ slot.rank }}" class="w-full p-3 border rounded-lg">
+                        <option value="">None</option>
+                        {% for activity in open_activities %}
+                        <option value="{{ activity.pk }}" {% if activity.pk == slot.selected %}selected{% endif %}>{{ activity.name }} ({{ activity.day }})</option>
+                        {% endfor %}
+                    </select>
+                </p>
+                {% endfor %}
+                <button type="submit" class="btn btn-primary">Save choices</button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

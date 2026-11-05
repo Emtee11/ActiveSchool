@@ -1,0 +1,56 @@
+{
+  "threads": {
+    "room": 16,
+    "activity": 25
+  },
+  "database": "SQLite file, BEGIN IMMEDIATE transactions (project settings)",
+  "room_booking": [
+    {
+      "method": "original (check, then save)",
+      "trials": 40,
+      "trials_with_overbooking": 40,
+      "overbooking_rate_percent": 100.0,
+      "allowed_per_slot": 1,
+      "worst_case_taken": 16,
+      "errors": 0,
+      "error_examples": [],
+      "seconds_total": 9.93
+    },
+    {
+      "method": "fixed (atomic check and save)",
+      "trials": 40,
+      "trials_with_overbooking": 0,
+      "overbooking_rate_percent": 0.0,
+      "allowed_per_slot": 1,
+      "worst_case_taken": 1,
+      "errors": 0,
+      "error_examples": [],
+      "seconds_total": 10.5
+    }
+  ],
+  "activity_places": [
+    {
+      "method": "original (count, then insert)",
+      "trials": 40,
+      "trials_with_overbooking": 40,
+      "overbooking_rate_percent": 100.0,
+      "allowed_per_slot": 5,
+      "worst_case_taken": 25,
+      "errors": 0,
+      "error_examples": [],
+      "seconds_total": 23.09
+    },
+    {
+      "method": "fixed (atomic seat claim)",
+      "trials": 40,
+      "trials_with_overbooking": 0,
+      "overbooking_rate_percent": 0.0,
+      "allowed_per_slot": 5,
+      "worst_case_taken": 5,
+      "errors": 0,
+      "error_examples": [],
+      "seconds_total": 19.5,
+      "counter_mismatches": 0
+    }
+  ]
+}

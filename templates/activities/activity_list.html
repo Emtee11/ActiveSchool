@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Activities{% endblock %}
+{% block content %}
+<div class="container mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6">Extracurricular activities</h1>
+
+    {% if suggestions %}
+    <div class="card mb-6">
+        <h3>Suggested for you</h3>
+        <ul class="list-disc pl-5">
+            {% for item in suggestions %}
+            <li>
+                <strong>{{ item.activity.name }}</strong>
+                ({{ item.activity.day }}, {{ item.activity.start_time|time:"H:i" }} to {{ item.activity.end_time|time:"H:i" }})
+                {% if item.because %}because you joined {{ item.because|join:", " }}{% else %}popular with other students{% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="card">
+        <table class="w-full" id="activity-table" data-availability-url="{% url 'activities:api-availability' %}">
+            <thead>
+                <tr>
+                    <th>Activity</th>
+                    <th>When</th>
+                    <th>Years</th>
+                    <th>Places free</th>
+                    <th>Waiting list</th>
+                    {% if not user.is_staff %}<th>Your place</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for activity in activities %}
+                <tr>
+                    <td>{{ activity.name }}</td>
+                    <td>{{ activity.day }}, {{ activity.start_time|time:"H:i" }} to {{ activity.end_time|time:"H:i" }}</td>
+                    <td>{{ activity.min_year }} to {{ activity.max_year }}</td>
+                    <td><span class="js-free" data-id="{{ activity.pk }}">{{ activity.free_seats }} of {{ activity.capacity }}</span></td>
+                    <td><span class="js-waiting" data-id="{{ activity.pk }}">{{ activity.waiting }}</span></td>
+                    {% if not user.is_staff %}
+                    <td>
+                        {% if activity.mine %}
+                            {% if activity.mine.status == 'confirmed' %}Confirmed{% else %}Waiting list, number {{ activity.mine.waitlist_position }}{% endif %}
+                            <form method="post" action="{% url 'activities:cancel' activity.mine.pk %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm">Leave</button>
+                            </form>
+                        {% else %}
+                            <form method="post" action="{% url 'activities:book' activity.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-sm js-action" data-id="{{ activity.pk }}">{% if activity.is_full %}Join waiting list{% else %}Book{% endif %}</button>
+                            </form>
+                        {% endif %}
+                    </td>
+                    {% endif %}
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center">No activities are open for booking yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="mt-4"><small>Place numbers refresh every few seconds, so you see a place disappear as it is taken.</small></p>
+    </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script src="{% static 'js/activities.js' %}"></script>
+{% endblock %}

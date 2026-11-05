@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Manage activities{% endblock %}
+{% block content %}
+<div class="container mx-auto p-6">
+    <h1 class="text-3xl font-bold mb-6">Manage activities</h1>
+
+    <div class="card mb-6">
+        <h3>Allocate places from student choices</h3>
+        <p>{{ wish_count }} student(s) have submitted choices. Preview first: nothing changes unless you tick the box.</p>
+        <form method="post" action="{% url 'activities:allocate' %}">
+            {% csrf_token %}
+            <p>
+                <label for="method">Method</label>
+                <select name="method" id="method" class="w-full p-3 border rounded-lg">
+                    {% for value, label in methods %}<option value="{{ value }}">{{ label }}</option>{% endfor %}
+                </select>
+            </p>
+            <p>
+                <label for="max_activities">Most places per student</label>
+                <select name="max_activities" id="max_activities" class="w-full p-3 border rounded-lg">
+                    {% for n in max_slots %}<option value="{{ n }}" {% if n == default_slots %}selected{% endif %}>{{ n }}</option>{% endfor %}
+                </select>
+            </p>
+            <p><label><input type="checkbox" name="apply"> Apply the result (creates real bookings and sends emails)</label></p>
+            <button type="submit" class="btn btn-primary">Run allocation</button>
+        </form>
+    </div>
+
+    <div class="card mb-6">
+        <h3>Demand forecast for the next four weeks</h3>
+        <table class="w-full">
+            <thead>
+                <tr><th>Activity</th><th>Expected requests</th><th>Free places</th><th>Shortfall</th><th>Advice</th><th>Model</th></tr>
+            </thead>
+            <tbody>
+                {% for row in forecast_rows %}
+                <tr>
+                    <td>{{ row.activity.name }}</td>
+                    <td>{{ row.expected_requests }}</td>
+                    <td>{{ row.free_seats }}</td>
+                    <td>{{ row.shortfall }}</td>
+                    <td>
+                        {% if row.suggest_extra_session %}Consider an extra session
+                        {% elif row.low_confidence %}Not enough history yet ({{ row.weeks_of_history }} weeks)
+                        {% else %}Enough places{% endif %}
+                    </td>
+                    <td>{{ row.method }}{% if row.mae is not None %} (error {{ row.mae }} vs {{ row.baseline_mae }} for same-as-last-week){% endif %}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center">No activities yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="card">
+        <h3>Recent allocation runs</h3>
+        <table class="w-full">
+            <thead><tr><th>When</th><th>Method</th><th>Applied</th><th>Placed</th><th>First choice</th><th>Solver</th></tr></thead>
+            <tbody>
+                {% for run in runs %}
+                <tr>
+                    <td>{{ run.created_at|date:"d M Y H:i" }}</td>
+                    <td>{{ run.get_method_display }}</td>
+                    <td>{% if run.applied %}Yes{% else %}Preview{% endif %}</td>
+                    <td>{{ run.students_assigned }} of {{ run.students_considered }}</td>
+                    <td>{{ run.first_choice_rate }}%</td>
+                    <td>{{ run.solver_status }}, {{ run.runtime_ms|floatformat:0 }} ms</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center">No allocation has been run.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="mt-4"><a href="{% url 'admin:activities_activity_changelist' %}" class="btn btn-secondary btn-sm">Create or edit activities</a></p>
+    </div>
+</div>
+{% endblock %}
