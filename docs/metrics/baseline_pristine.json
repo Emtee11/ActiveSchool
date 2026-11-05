@@ -1,0 +1,25 @@
+{
+  "project_dir": "upstream Rakshak-D/CLASSROOMS @ 0711f4b, pristine clone (no migrations tracked)",
+  "production_files": 39,
+  "production_sloc": 1263,
+  "test_sloc": 82,
+  "cc_blocks": 103,
+  "cc_average": 2.5,
+  "cc_max": 14,
+  "cc_blocks_above_10": 2,
+  "mi_average": 88.24,
+  "mi_minimum": 24.86,
+  "most_complex": [
+    "admin_dashboard/views.py:TimetableUploadView (CC 14)",
+    "admin_dashboard/views.py:post (CC 13)",
+    "admin_dashboard/views.py:upload_timetable (CC 6)",
+    "admin_dashboard/views.py:classroom_status (CC 6)",
+    "admin_dashboard/views.py:UsageStatsView (CC 6)"
+  ],
+  "tests_run": 8,
+  "tests_failed": 1,
+  "tests_errored": 7,
+  "tests_passed": 0,
+  "test_seconds": 5.889,
+  "coverage_percent": 55.05
+}

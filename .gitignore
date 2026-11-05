@@ -18,9 +18,7 @@ staticfiles/
 media/
 uploads/
 
-# Django migrations - ignore all except __init__.py
-**/migrations/*
-!**/migrations/__init__.py
+# Migrations are source code: they MUST be committed so a fresh clone can build its database.
 
 # IDEs and editors
 .idea/
