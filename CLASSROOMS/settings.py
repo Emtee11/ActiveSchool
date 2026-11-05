@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     'booking',
     'admin_dashboard',
     'public_views',
+    'activities',
 ]
 
 MIDDLEWARE = [
@@ -119,6 +120,12 @@ CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv("CSRF_TRUSTED_ORI
 SESSION_COOKIE_AGE = 1209600
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
+
+# Booking confirmations and waiting list promotions are sent by email. The
+# console backend prints them during development; set EMAIL_BACKEND (and the
+# usual EMAIL_HOST settings) in the environment for real delivery.
+EMAIL_BACKEND = os.getenv('EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'activities@activeschool.local')
 
 LOGIN_URL = '/login/'
 LOGIN_REDIRECT_URL = '/'
