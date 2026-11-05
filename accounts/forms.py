@@ -15,10 +15,11 @@ class ProfileForm(forms.ModelForm):
 class StudentProfileForm(forms.ModelForm):
     class Meta:
         model = StudentProfile
-        fields = ['avatar', 'role']
+        fields = ['avatar', 'role', 'year_group']
         widgets = {
             'avatar': forms.FileInput(attrs={'class': 'w-full p-3 border rounded-lg'}),
             'role': forms.Select(attrs={'class': 'w-full p-3 border rounded-lg'}),
+            'year_group': forms.NumberInput(attrs={'class': 'w-full p-3 border rounded-lg', 'min': 1, 'max': 13}),
         }
 
 class EventForm(forms.ModelForm):
