@@ -1,0 +1,90 @@
+{
+  "seeds": 5,
+  "data": "synthetic (activities/synthetic.py)",
+  "scenarios": {
+    "100 students, 1 place(s) each": {
+      "fcfs": {
+        "coverage_percent": 91.2,
+        "first_choice_rate": 56.6,
+        "mean_rank": 1.69,
+        "satisfaction_percent": 78.56,
+        "runtime_ms": 0.06,
+        "max_runtime_ms": 0.07
+      },
+      "optimal": {
+        "coverage_percent": 96.0,
+        "first_choice_rate": 61.4,
+        "mean_rank": 1.51,
+        "satisfaction_percent": 86.12,
+        "runtime_ms": 56.4,
+        "max_runtime_ms": 71.03
+      },
+      "optimal_statuses": {
+        "OPTIMAL": 5
+      }
+    },
+    "200 students, 1 place(s) each": {
+      "fcfs": {
+        "coverage_percent": 87.7,
+        "first_choice_rate": 50.5,
+        "mean_rank": 1.79,
+        "satisfaction_percent": 73.88,
+        "runtime_ms": 0.13,
+        "max_runtime_ms": 0.18
+      },
+      "optimal": {
+        "coverage_percent": 88.0,
+        "first_choice_rate": 61.3,
+        "mean_rank": 1.37,
+        "satisfaction_percent": 81.48,
+        "runtime_ms": 109.19,
+        "max_runtime_ms": 113.93
+      },
+      "optimal_statuses": {
+        "OPTIMAL": 5
+      }
+    },
+    "400 students, 1 place(s) each": {
+      "fcfs": {
+        "coverage_percent": 87.75,
+        "first_choice_rate": 52.25,
+        "mean_rank": 1.74,
+        "satisfaction_percent": 74.71,
+        "runtime_ms": 0.22,
+        "max_runtime_ms": 0.26
+      },
+      "optimal": {
+        "coverage_percent": 88.0,
+        "first_choice_rate": 63.3,
+        "mean_rank": 1.34,
+        "satisfaction_percent": 82.03,
+        "runtime_ms": 273.21,
+        "max_runtime_ms": 288.79
+      },
+      "optimal_statuses": {
+        "OPTIMAL": 5
+      }
+    },
+    "200 students, 2 place(s) each": {
+      "fcfs": {
+        "coverage_percent": 92.9,
+        "first_choice_rate": 54.4,
+        "mean_rank": 2.31,
+        "satisfaction_percent": 69.28,
+        "runtime_ms": 0.38,
+        "max_runtime_ms": 0.66
+      },
+      "optimal": {
+        "coverage_percent": 100.0,
+        "first_choice_rate": 80.5,
+        "mean_rank": 1.94,
+        "satisfaction_percent": 79.43,
+        "runtime_ms": 115.82,
+        "max_runtime_ms": 172.62
+      },
+      "optimal_statuses": {
+        "OPTIMAL": 5
+      }
+    }
+  }
+}
