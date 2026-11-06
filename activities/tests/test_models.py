@@ -1,4 +1,3 @@
-"""Unit tests for the activities models and the guarantees the database itself enforces."""
 from datetime import time
 
 from django.core.exceptions import ValidationError
@@ -70,7 +69,7 @@ class ActivityModelTests(TestCase):
         other_day = make_activity(name='D', day='Tuesday', start=(15, 0), end=(16, 0))
         self.assertTrue(base.overlaps(inside))
         self.assertTrue(inside.overlaps(base))
-        self.assertFalse(base.overlaps(adjacent))  # touching is not overlapping
+        self.assertFalse(base.overlaps(adjacent))
         self.assertFalse(base.overlaps(other_day))
 
     def test_str(self):

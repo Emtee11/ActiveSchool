@@ -1,14 +1,3 @@
-"""Activity recommendations by item-based collaborative filtering.
-
-Idea: two activities are similar when many of the same students join both.
-A student is recommended the activities most similar to the ones they already
-attend. Similarity is the cosine of the two activities' columns in the
-student by activity matrix, which needs nothing beyond data the system stores.
-
-The model is deliberately small and explainable. Each suggestion carries the
-activities that caused it, so a teacher or student can see *why* it appeared.
-Students with no history fall back to overall popularity (the "cold start").
-"""
 import random
 from dataclasses import dataclass
 
@@ -19,11 +8,10 @@ import numpy as np
 class Recommendation:
     activity_id: int
     score: float
-    because: tuple  # the student's own activities that led to this suggestion
+    because: tuple
 
 
 def _matrix(history: dict, activity_ids: list):
-    """Binary student by activity matrix, plus the student order used."""
     index = {activity_id: column for column, activity_id in enumerate(activity_ids)}
     students = sorted(history)
     matrix = np.zeros((len(students), len(activity_ids)), dtype=float)
@@ -35,7 +23,6 @@ def _matrix(history: dict, activity_ids: list):
 
 
 def similarity(history: dict, activity_ids: list) -> np.ndarray:
-    """Cosine similarity between every pair of activities."""
     matrix, _ = _matrix(history, activity_ids)
     co_occurrence = matrix.T @ matrix
     norms = np.sqrt(np.diag(co_occurrence))
@@ -56,7 +43,6 @@ def popularity(history: dict, activity_ids: list) -> dict:
 
 
 def _score_candidate(candidate, own, sims, column):
-    """Total similarity of ``candidate`` to the student's own activities, plus the top two reasons."""
     contributions = [(float(sims[column[a], column[candidate]]), a) for a in own]
     contributions = [c for c in contributions if c[0] > 0]
     because = tuple(a for _, a in sorted(contributions, reverse=True)[:2])
@@ -64,10 +50,6 @@ def _score_candidate(candidate, own, sims, column):
 
 
 def recommend(history: dict, student_id: int, candidates, k: int = 3) -> list:
-    """Top ``k`` of ``candidates`` for ``student_id`` given everyone's history.
-
-    ``history`` maps student id to the set of activity ids they joined.
-    """
     candidates = sorted(set(candidates))
     if not candidates:
         return []
@@ -81,7 +63,6 @@ def recommend(history: dict, student_id: int, candidates, k: int = 3) -> list:
     for candidate in candidates:
         score, because = _score_candidate(candidate, own, sims, column)
         scored.append((score, counts[candidate], candidate, because))
-    # Best score first; popularity breaks ties (and drives the cold start); id keeps it stable.
     scored.sort(key=lambda item: (-item[0], -item[1], item[2]))
     return [Recommendation(c, round(s, 4), b) for s, _, c, b in scored[:k]]
 
@@ -92,7 +73,6 @@ def popularity_ranking(history: dict, candidates, k: int = 3) -> list:
 
 
 def _hold_out_one(history: dict, student_id: int, rng):
-    """Copy of ``history`` with one randomly chosen activity of ``student_id`` removed."""
     joined = sorted(history[student_id])
     held_out = rng.choice(joined)
     reduced = {s: set(j) for s, j in history.items()}
@@ -101,11 +81,6 @@ def _hold_out_one(history: dict, student_id: int, rng):
 
 
 def evaluate_leave_one_out(history: dict, k: int = 3, seed: int = 0) -> dict:
-    """Hide one joined activity per student and check it is in their top ``k``.
-
-    The same test is run for a popularity-only baseline, so the model has to
-    earn its place by beating "just suggest the busiest activities".
-    """
     rng = random.Random(seed)
     all_activities = sorted({a for joined in history.values() for a in joined})
     evaluated = model_hits = baseline_hits = 0
@@ -127,8 +102,6 @@ def evaluate_leave_one_out(history: dict, k: int = 3, seed: int = 0) -> dict:
     }
 
 
-# --- database layer -------------------------------------------------------
-
 def history_from_db() -> dict:
     from collections import defaultdict
 
@@ -142,7 +115,6 @@ def history_from_db() -> dict:
 
 
 def recommend_for_student(student, k: int = 3) -> list:
-    """Recommended open activities the student could actually join."""
     from ..models import Activity, Enrolment
     from .booking import BookingError, check_eligibility
 

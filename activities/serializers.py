@@ -16,7 +16,6 @@ class ActivitySerializer(serializers.ModelSerializer):
         ]
 
     def get_waitlist_length(self, obj) -> int:
-        # The list view annotates this to avoid one query per row; fall back otherwise.
         annotated = getattr(obj, 'waiting', None)
         return annotated if annotated is not None else obj.waitlist_length
 

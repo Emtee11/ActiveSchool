@@ -23,8 +23,7 @@ def booking_create_view(request):
         if form.is_valid():
             booking = form.save(commit=False)
             booking.user = request.user
-            # Set status based on user role (auto-approve for teachers). The conflict
-            # check and the save happen together so two requests cannot both succeed.
+            # staff bookings are approved automatically
             status = 'approved' if request.user.is_staff else 'pending'
             if save_if_free(booking, status=status):
                 messages.success(request, 'Booking request submitted successfully.')

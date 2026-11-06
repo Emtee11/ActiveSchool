@@ -1,4 +1,3 @@
-"""Integration tests for booking, the waiting list and notifications."""
 from unittest import mock
 
 from django.core import mail
@@ -151,9 +150,9 @@ class CancellationTests(TestCase):
         robotics = make_activity(name='Robotics', capacity=5, start=(15, 30), end=(16, 30))
         holder, clasher, patient = make_student('holder'), make_student('clasher'), make_student('patient')
         held = booking.book(holder, chess.pk)
-        waiting_clasher = booking.book(clasher, chess.pk)   # waits: Chess is full
-        booking.book(patient, chess.pk)                      # waits behind the clasher
-        booking.book(clasher, robotics.pk)                   # now confirmed on an overlapping activity
+        waiting_clasher = booking.book(clasher, chess.pk)
+        booking.book(patient, chess.pk)
+        booking.book(clasher, robotics.pk)
 
         booking.cancel(held.pk)
 

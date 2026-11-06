@@ -1,10 +1,3 @@
-"""Connects the pure allocation algorithm to the database.
-
-``build_problem`` turns stored wishes into plain specs, taking account of what
-each student is already attending. ``run`` solves it, records an
-``AllocationRun`` for the audit trail, and (unless it is a dry run) applies the
-result using the same atomic seat-claiming as ordinary bookings.
-"""
 from collections import defaultdict
 
 from django.db import IntegrityError, transaction
@@ -26,7 +19,6 @@ def _eligible(student, activity) -> bool:
 
 
 def _load_wishes():
-    """Ranked wishes per student, the id of each student's first wish, and the users."""
     wishes, first_wish_id, students = defaultdict(list), {}, {}
     for pref in Preference.objects.select_related('student__studentprofile').order_by('student_id', 'rank'):
         wishes[pref.student_id].append(pref.activity_id)
@@ -36,7 +28,6 @@ def _load_wishes():
 
 
 def _load_existing_places(student_ids):
-    """Activities each student already holds (live) and is confirmed on."""
     live, confirmed = defaultdict(set), defaultdict(list)
     rows = Enrolment.objects.filter(student_id__in=student_ids).exclude(
         status=Enrolment.Status.CANCELLED
@@ -49,7 +40,6 @@ def _load_existing_places(student_ids):
 
 
 def _usable_wishes(student, wished_ids, open_activities, held_ids, confirmed_activities):
-    """Keep a wish only if the student could really take it."""
     usable = []
     for activity_id in wished_ids:
         activity = open_activities.get(activity_id)
@@ -64,12 +54,6 @@ def _usable_wishes(student, wished_ids, open_activities, held_ids, confirmed_act
 
 
 def build_problem(max_activities: int = DEFAULT_MAX_ACTIVITIES):
-    """Return ``(students, activities)`` as plain specs.
-
-    A wish is dropped when the student is ineligible, already holds that
-    activity, or it would clash with something they are confirmed on.
-    ``slots`` is what is left of the student's allowance after existing places.
-    """
     open_activities = {a.pk: a for a in Activity.objects.filter(is_open=True) if a.free_seats > 0}
     specs = {
         pk: allocation.ActivitySpec(pk, a.free_seats, a.day, a.start_time, a.end_time)
@@ -79,7 +63,7 @@ def build_problem(max_activities: int = DEFAULT_MAX_ACTIVITIES):
     live, confirmed = _load_existing_places(students)
 
     result = []
-    for student_id in sorted(wishes, key=first_wish_id.get):  # order wishes were first submitted
+    for student_id in sorted(wishes, key=first_wish_id.get):
         slots = max_activities - len(confirmed[student_id])
         if slots <= 0:
             continue
@@ -91,17 +75,14 @@ def build_problem(max_activities: int = DEFAULT_MAX_ACTIVITIES):
 
 
 def _apply(result: allocation.Allocation, students) -> list:
-    """Write the allocation. Returns the new enrolments (for notifications)."""
     created = []
     now = timezone.now()
     with transaction.atomic():
         for student_id, activity_ids in result.assignments.items():
             for activity_id in activity_ids:
-                got_seat = claim_seat(activity_id)  # same atomic rule as a normal booking
+                got_seat = claim_seat(activity_id)
                 status = Enrolment.Status.CONFIRMED if got_seat else Enrolment.Status.WAITLISTED
                 created.extend(_create(student_id, activity_id, status, now))
-        # Students nobody could place join the waiting list for their favourite
-        # activity so they are first in line if a place opens.
         for student in students:
             if student.id not in result.assignments and student.preferences:
                 created.extend(_create(student.id, student.preferences[0], Enrolment.Status.WAITLISTED, now))
@@ -118,14 +99,13 @@ def _create(student_id, activity_id, status, now):
                 source=Enrolment.Source.ALLOCATION,
                 confirmed_at=now if status == Enrolment.Status.CONFIRMED else None,
             )
-    except IntegrityError:  # the student joined this activity while we were solving
+    except IntegrityError:
         return []
     return [enrolment]
 
 
 def run(method: str = AllocationRun.Method.OPTIMAL, max_activities: int = DEFAULT_MAX_ACTIVITIES,
         apply: bool = False, user=None, time_limit: float = 10.0):
-    """Solve the allocation. Returns ``(run_record, stats)``."""
     students, activities = build_problem(max_activities)
     if method == AllocationRun.Method.FCFS:
         result = allocation.allocate_fcfs(students, activities)

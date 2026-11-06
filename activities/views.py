@@ -1,4 +1,3 @@
-"""Server-rendered pages. They call the same services as the JSON API."""
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.shortcuts import redirect, render

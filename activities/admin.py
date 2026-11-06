@@ -15,10 +15,7 @@ class ActivityAdmin(admin.ModelAdmin):
         if not change:
             super().save_model(request, obj, form, change)
             return
-        # A normal save() writes every column, including seats_taken, from the
-        # copy loaded when the form opened. A booking made in between would be
-        # overwritten and a place sold twice. So the counter is never written
-        # here, and capacity goes through the service that checks it atomically.
+        # never write seats_taken from a stale form; capacity goes through set_capacity
         skipped = {'id', 'seats_taken', 'created_at', 'capacity'}
         obj.save(update_fields=[f.name for f in obj._meta.concrete_fields if f.name not in skipped])
         if 'capacity' in form.changed_data:

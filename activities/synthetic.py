@@ -1,12 +1,3 @@
-"""Reproducible SYNTHETIC data for demos, benchmarks and tests.
-
-None of this is real student data. Every generator takes a seed, so a result
-quoted in the report can be reproduced exactly. The generators plant realistic
-structure on purpose (a few very popular activities, students who mostly stay in
-their favourite category, demand that grows and peaks at term start). Results
-measured on this data show how the methods behave when such structure exists;
-they are not a claim about any particular school.
-"""
 from datetime import time
 
 import numpy as np
@@ -14,7 +5,6 @@ import numpy as np
 from .services.allocation import ActivitySpec, StudentSpec
 
 WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
-# The third slot overlaps the first two, so some activities genuinely clash.
 SLOTS = [((15, 30), (16, 30)), ((16, 30), (17, 30)), ((15, 45), (16, 45))]
 
 CATALOGUE = [
@@ -27,14 +17,12 @@ CATEGORIES = ['sport', 'arts', 'tech', 'music']
 
 
 def timetable_slot(index: int):
-    """Day and (start, end) for the ``index``-th catalogue entry."""
     day = WEEKDAYS[index % len(WEEKDAYS)]
     (sh, sm), (eh, em) = SLOTS[(index // len(WEEKDAYS)) % len(SLOTS)]
     return day, time(sh, sm), time(eh, em)
 
 
 def popularity_weights(count: int, rng) -> np.ndarray:
-    """Zipf-like skew: a handful of activities attract most of the interest."""
     weights = 1.0 / np.arange(1, count + 1) ** 0.9
     rng.shuffle(weights)
     return weights / weights.sum()
@@ -42,12 +30,6 @@ def popularity_weights(count: int, rng) -> np.ndarray:
 
 def make_allocation_problem(n_students: int, seed: int = 0, n_activities: int = len(CATALOGUE),
                             fill_ratio: float = 0.9, slots: int = 1, choices: int = 5):
-    """Build ``(students, activities)`` where demand is skewed and capacity is flat.
-
-    Total places are ``fill_ratio`` times the number of places students want,
-    spread evenly. Popular activities are therefore oversubscribed while unpopular
-    ones stay empty, which is the situation where order of arrival matters most.
-    """
     rng = np.random.default_rng(seed)
     n_activities = min(n_activities, len(CATALOGUE))
     weights = popularity_weights(n_activities, rng)
@@ -67,13 +49,12 @@ def make_allocation_problem(n_students: int, seed: int = 0, n_activities: int = 
         probabilities = probabilities / probabilities.sum()
         picks = rng.choice(n_activities, size=min(choices, n_activities), replace=False, p=probabilities)
         students.append(StudentSpec(student_id, tuple(int(p) + 1 for p in picks), slots))
-    order = rng.permutation(len(students))  # order of arrival is random
+    order = rng.permutation(len(students))
     return [students[i] for i in order], activities
 
 
 def make_history(n_students: int, seed: int = 0, n_activities: int = len(CATALOGUE),
                  stay_in_category: float = 0.85) -> dict:
-    """Student to set of activities joined; students mostly stay in one category."""
     rng = np.random.default_rng(seed)
     n_activities = min(n_activities, len(CATALOGUE))
     weights = popularity_weights(n_activities, rng)
@@ -95,14 +76,13 @@ def make_history(n_students: int, seed: int = 0, n_activities: int = len(CATALOG
 
 def make_weekly_series(weeks: int, seed: int = 0, base: float = None, trend: float = None,
                        peak: float = None) -> list:
-    """Weekly booking requests: a level, a gentle trend, term-start peaks and noise."""
     rng = np.random.default_rng(seed)
     base = rng.uniform(4, 14) if base is None else base
     trend = rng.uniform(-0.05, 0.35) if trend is None else trend
     peak = rng.uniform(0.2, 0.9) if peak is None else peak
     series = []
     for week in range(weeks):
-        term_start = peak if week % 12 in (0, 1) else 0.0  # busier at the start of each term
+        term_start = peak if week % 12 in (0, 1) else 0.0
         expected = max(0.5, (base + trend * week) * (1 + term_start))
         series.append(int(rng.poisson(expected)))
     return series

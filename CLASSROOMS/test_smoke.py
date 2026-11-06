@@ -1,9 +1,3 @@
-"""System smoke test: every GET page of the site must survive for every user role.
-
-Pages are discovered from the URLconf, so a page added later is covered
-automatically. The database holds a record of every kind because some crashes only
-appear when data exists (an empty table hid a serializer error in the upstream code).
-"""
 from datetime import date, time
 
 from django.contrib.auth.models import User
@@ -47,7 +41,7 @@ class SiteSmokeTests(TestCase):
 
     def test_no_page_crashes_for_any_role(self):
         rows = crawl(self.clients())
-        self.assertGreater(len(rows), 150)  # the crawl really covered the site
+        self.assertGreater(len(rows), 150)
         self.assertEqual(crashes(rows), [])
 
     def test_the_new_activity_pages_are_part_of_the_crawl(self):

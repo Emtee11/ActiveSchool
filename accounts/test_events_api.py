@@ -1,8 +1,3 @@
-"""Regression tests for the events API.
-
-Before the fix, GET /admin-dashboard/api/events/ returned HTTP 500 as soon as one
-event existed: the serializer listed a ``description`` field that Event lacks.
-"""
 from django.contrib.auth.models import User
 from django.test import TestCase
 from django.urls import reverse

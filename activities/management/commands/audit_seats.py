@@ -1,10 +1,3 @@
-"""Check that every activity's seat counter matches its confirmed enrolments.
-
-    python manage.py audit_seats
-
-Exits with an error if any activity is out of step, so it can run in a scheduled
-job or CI step. The counter is maintained by atomic updates and should never drift.
-"""
 from django.core.management.base import BaseCommand, CommandError
 
 from activities.services import booking

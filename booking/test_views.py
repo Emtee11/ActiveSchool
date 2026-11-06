@@ -1,8 +1,3 @@
-"""Regression tests for the room booking page.
-
-Before the fix, GET and POST on /booking/create/ both returned HTTP 500 for every
-user, because the view passed ``user=`` to a form that did not accept it.
-"""
 from datetime import date, time
 
 from django.contrib.auth.models import User

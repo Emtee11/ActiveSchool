@@ -10,8 +10,7 @@ class TimetableModelTests(TestCase):
         self.user = User.objects.create_user(username='teacher', password='12345', is_staff=True)
         self.block = Block.objects.create(name='A Block')
         self.classroom = Classroom.objects.create(name='CSE101', block=self.block)
-        # Real time objects: a bare string such as '10:00' stays a string on the
-        # in-memory instance, so str() would echo it back without seconds.
+        # real time objects: a bare '10:00' string stays a string on the instance
         self.timetable = Timetable.objects.create(
             classroom=self.classroom,
             teacher=self.user,

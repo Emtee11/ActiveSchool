@@ -1,4 +1,3 @@
-"""Tests for the allocation algorithm (pure) and for applying it to the database."""
 from collections import Counter
 from datetime import time
 
@@ -11,7 +10,7 @@ from activities.synthetic import make_allocation_problem
 from .helpers import confirmed, make_activity, make_student, waitlisted
 
 MON_1500 = ('Monday', time(15, 0), time(16, 0))
-MON_1530 = ('Monday', time(15, 30), time(16, 30))  # overlaps MON_1500
+MON_1530 = ('Monday', time(15, 30), time(16, 30))
 TUE_1500 = ('Tuesday', time(15, 0), time(16, 0))
 
 
@@ -47,7 +46,6 @@ class FcfsTests(SimpleTestCase):
 
 class OptimalTests(SimpleTestCase):
     def test_beats_fcfs_when_order_of_arrival_hurts(self):
-        # Alice arrives first and takes Chess, leaving Bob (who only wants Chess) with nothing.
         activities = {1: spec(1, 1, MON_1500), 2: spec(2, 1, TUE_1500)}
         students = [allocation.StudentSpec(10, (1, 2)), allocation.StudentSpec(11, (1,))]
 
@@ -59,7 +57,6 @@ class OptimalTests(SimpleTestCase):
         self.assertEqual(optimal.status, 'OPTIMAL')
 
     def test_coverage_is_more_important_than_first_choices(self):
-        # Giving Cara her first choice would leave Dev with nothing; coverage wins.
         activities = {1: spec(1, 1, MON_1500), 2: spec(2, 1, TUE_1500)}
         students = [allocation.StudentSpec(10, (1, 2)), allocation.StudentSpec(11, (1,))]
         stats = allocation.summarise(allocation.allocate_optimal(students, activities), students)
@@ -111,8 +108,6 @@ class OptimalTests(SimpleTestCase):
 
 
 class RandomisedPropertyTests(SimpleTestCase):
-    """For many random cohorts the solver must obey every rule and never lose to FCFS."""
-
     def test_rules_hold_and_optimal_is_never_worse_than_fcfs(self):
         for seed in range(12):
             for slots in (1, 2):
@@ -148,7 +143,7 @@ class SummariseTests(SimpleTestCase):
     def test_metrics_for_a_known_allocation(self):
         students = [allocation.StudentSpec(1, (1, 2)), allocation.StudentSpec(2, (1, 2)),
                     allocation.StudentSpec(3, (1, 2))]
-        result = allocation.Allocation('x', {1: [1], 2: [2]}, 'OK', 5.0)  # student 3 gets nothing
+        result = allocation.Allocation('x', {1: [1], 2: [2]}, 'OK', 5.0)
         stats = allocation.summarise(result, students)
         self.assertEqual(stats['students_considered'], 3)
         self.assertEqual(stats['students_assigned'], 2)
@@ -156,7 +151,6 @@ class SummariseTests(SimpleTestCase):
         self.assertEqual(stats['coverage_percent'], 66.67)
         self.assertEqual(stats['first_choice_rate'], 33.33)
         self.assertEqual(stats['mean_rank'], 1.5)
-        # scores: rank 1 is worth 2, rank 2 is worth 1 -> 3 of a possible 6
         self.assertEqual(stats['satisfaction_percent'], 50.0)
 
     def test_empty_cohort_does_not_divide_by_zero(self):
@@ -166,8 +160,6 @@ class SummariseTests(SimpleTestCase):
 
 
 class AllocateServiceTests(TestCase):
-    """The database side: building the problem and applying the result."""
-
     def setUp(self):
         self.chess = make_activity(name='Chess', capacity=1, start=(15, 0), end=(16, 0))
         self.art = make_activity(name='Art', capacity=2, day='Tuesday')
@@ -195,8 +187,8 @@ class AllocateServiceTests(TestCase):
         self.assertEqual(booking.audit_seats(), [])
 
     def test_optimal_places_everyone_where_arrival_order_would_not(self):
-        self.wish(self.alice, self.chess, self.art)   # arrives first, would take Chess
-        self.wish(self.bob, self.chess)               # only wants Chess
+        self.wish(self.alice, self.chess, self.art)
+        self.wish(self.bob, self.chess)
         allocate.run('optimal', max_activities=1, apply=True)
         self.assertTrue(confirmed(self.chess).filter(student=self.bob).exists())
         self.assertTrue(confirmed(self.art).filter(student=self.alice).exists())
@@ -210,7 +202,7 @@ class AllocateServiceTests(TestCase):
 
     def test_respects_year_group_eligibility(self):
         senior = make_activity(name='Senior club', min_year=11, max_year=13, day='Wednesday')
-        self.wish(self.alice, senior)  # alice is in year 9
+        self.wish(self.alice, senior)
         record, _ = allocate.run('optimal', apply=True)
         self.assertEqual(record.students_considered, 0)
         self.assertEqual(Enrolment.objects.count(), 0)
@@ -219,7 +211,7 @@ class AllocateServiceTests(TestCase):
         booking.book(self.alice, self.art.pk)
         self.wish(self.alice, self.chess)
         record, _ = allocate.run('optimal', max_activities=1, apply=True)
-        self.assertEqual(record.students_considered, 0)  # her one place is already used
+        self.assertEqual(record.students_considered, 0)
 
     def test_wishes_that_clash_with_a_confirmed_place_are_dropped(self):
         booking.book(self.alice, self.chess.pk)

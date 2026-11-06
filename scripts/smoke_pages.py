@@ -1,14 +1,4 @@
 #!/usr/bin/env python
-"""Request every GET page of a Django project as each user role and report crashes.
-
-    python scripts/smoke_pages.py <project_dir> [--out results.json]
-
-A page "crashes" when it answers with a 5xx status. Redirects, 403 and 404 are
-fine: they mean the page handled the request. The crawl runs against a throwaway
-test database, so it is safe to point at any copy of the project. It is run on
-the untouched upstream code and on the enhanced code so the defect counts are
-measured the same way, and ``crawl`` is reused by the project's own test suite.
-"""
 import argparse
 import json
 import os
@@ -21,12 +11,11 @@ PARAMETER = re.compile(r'<[^>]+>')
 
 
 def url_paths(patterns=None, prefix=''):
-    """Yield concrete GET paths from the URLconf, filling any <parameter> with 1."""
     from django.urls import URLPattern, URLResolver, get_resolver
 
     for pattern in patterns if patterns is not None else get_resolver().url_patterns:
         route = str(pattern.pattern)
-        if route.startswith('^') or '(?P' in route:  # regex routes (Django internals)
+        if route.startswith('^') or '(?P' in route:
             continue
         path = prefix + PARAMETER.sub('1', route)
         if path.startswith(SKIP_PREFIXES):
@@ -38,7 +27,6 @@ def url_paths(patterns=None, prefix=''):
 
 
 def crawl(clients: dict) -> list:
-    """``clients`` maps a role name to a logged-in test client. Returns result rows."""
     rows = []
     for path in sorted(set(url_paths())):
         for role, client in clients.items():
@@ -51,13 +39,16 @@ def crashes(rows) -> list:
     return [r for r in rows if r['status'] >= 500]
 
 
+DESCRIPTION = 'Request every GET page of a Django project as each role and report crashes.'
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=DESCRIPTION)
     parser.add_argument('project_dir')
     parser.add_argument('--out')
     args = parser.parse_args()
     root = Path(args.project_dir).resolve()
-    out = Path(args.out).resolve() if args.out else None  # before chdir, or it lands in the project
+    out = Path(args.out).resolve() if args.out else None
     os.chdir(root)
     sys.path.insert(0, str(root))
     os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'CLASSROOMS.settings')

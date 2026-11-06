@@ -5,7 +5,6 @@ from . import api, views
 app_name = 'activities'
 
 urlpatterns = [
-    # Pages
     path('', views.activity_list_view, name='list'),
     path('mine/', views.my_activities_view, name='mine'),
     path('mine/preferences/', views.save_preferences_view, name='save-preferences'),
@@ -13,7 +12,6 @@ urlpatterns = [
     path('enrolments/<int:pk>/cancel/', views.cancel_view, name='cancel'),
     path('manage/', views.manage_view, name='manage'),
     path('manage/allocate/', views.allocate_view, name='allocate'),
-    # JSON API
     path('api/activities/', api.activity_list, name='api-activities'),
     path('api/availability/', api.availability, name='api-availability'),
     path('api/activities/<int:pk>/book/', api.book_activity, name='api-book'),

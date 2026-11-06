@@ -1,34 +1,16 @@
 #!/usr/bin/env python
-"""Basic and Intermediate COCOMO estimates for the enhancement (Boehm, 1981).
-
-    python scripts/cocomo.py [--monthly-cost 3000] [--out docs/metrics/cocomo.json]
-
-Size comes from the measured source lines in docs/metrics (enhanced minus
-baseline), so the inputs are facts about this repository rather than guesses.
-The monthly cost is an ASSUMPTION (fully loaded cost of one developer-month in
-pounds) and should be adjusted by the group to its own justified figure.
-
-Basic COCOMO:   effort (person-months) = a * KSLOC ** b
-                schedule (months)      = 2.5 * effort ** c
-Intermediate:   effort = a_i * KSLOC ** b * EAF, where EAF is the product of the
-                15 cost driver multipliers. All drivers are left Nominal (EAF 1.00)
-                unless changed in DRIVERS below, so no rating is invented here.
-"""
 import argparse
 import json
 from pathlib import Path
 
 METRICS = Path(__file__).resolve().parents[1] / 'docs' / 'metrics'
 
-# mode: (a, b, c, a_intermediate)
 MODES = {
     'organic': (2.4, 1.05, 0.38, 3.2),
     'semi-detached': (3.0, 1.12, 0.35, 3.0),
     'embedded': (3.6, 1.20, 0.32, 2.8),
 }
 
-# Intermediate COCOMO cost drivers. 1.00 is Nominal. Edit with a written
-# justification; the product is the Effort Adjustment Factor.
 DRIVERS = {
     'RELY': 1.00, 'DATA': 1.00, 'CPLX': 1.00, 'TIME': 1.00, 'STOR': 1.00,
     'VIRT': 1.00, 'TURN': 1.00, 'ACAP': 1.00, 'AEXP': 1.00, 'PCAP': 1.00,
@@ -56,8 +38,11 @@ def estimate(ksloc: float, mode: str, monthly_cost: float) -> dict:
     }
 
 
+DESCRIPTION = 'Basic and intermediate COCOMO estimate for the enhancement.'
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=DESCRIPTION)
     parser.add_argument('--monthly-cost', type=float, default=3000.0,
                         help='Assumed fully loaded cost of one developer-month, in pounds.')
     parser.add_argument('--out')

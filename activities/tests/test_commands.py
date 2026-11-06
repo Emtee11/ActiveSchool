@@ -1,4 +1,3 @@
-"""Tests for the management commands."""
 from io import StringIO
 
 from django.contrib.auth.models import User
@@ -26,7 +25,7 @@ class SeedDemoTests(TestCase):
         self.assertTrue(User.objects.get(username='demo_teacher').is_staff)
         self.assertTrue(Preference.objects.exists())
         self.assertTrue(Enrolment.objects.filter(status='confirmed').exists())
-        self.assertTrue(Enrolment.objects.filter(status='cancelled').exists())  # past demand for the forecast
+        self.assertTrue(Enrolment.objects.filter(status='cancelled').exists())
         self.assertEqual(booking.audit_seats(), [])
 
     def test_demo_students_have_a_year_group_in_range(self):

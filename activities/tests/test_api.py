@@ -1,4 +1,3 @@
-"""Integration tests for the JSON API: every endpoint, success and failure paths."""
 from django.urls import reverse
 from rest_framework.test import APITestCase
 
@@ -51,7 +50,7 @@ class ListingTests(ApiBase):
     def test_list_shows_places_and_waiting_list(self):
         booking.book(make_student('a'), self.tuesday.pk)
         booking.book(make_student('b'), self.tuesday.pk)
-        booking.book(make_student('c'), self.tuesday.pk)  # waits
+        booking.book(make_student('c'), self.tuesday.pk)
         rows = {r['name']: r for r in self.client.get(self.url('api-activities')).json()}
         self.assertEqual(rows['Art']['free_seats'], 0)
         self.assertEqual(rows['Art']['waitlist_length'], 1)
@@ -69,7 +68,6 @@ class ListingTests(ApiBase):
         self.assertEqual(set(rows[0]), {'id', 'capacity', 'free_seats', 'waitlist_length'})
 
     def test_listing_runs_one_query_however_many_activities_exist(self):
-        """Regression guard against N+1 queries: places and waiting list come from one JOIN."""
         with self.assertNumQueries(1):
             self.client.get(self.url('api-activities'))
         for i in range(8):
@@ -162,7 +160,7 @@ class CalendarApiTests(ApiBase):
     def test_waiting_list_places_are_not_in_the_calendar(self):
         full = make_activity(name='Full', capacity=1, day='Tuesday')
         booking.book(make_student('holder'), full.pk)
-        booking.book(self.student, full.pk)  # waits
+        booking.book(self.student, full.pk)
         self.assertNotIn('SUMMARY:Full', self.client.get(self.url('api-calendar')).content.decode())
 
     def test_weeks_parameter_is_validated_and_clamped(self):
@@ -199,12 +197,12 @@ class PreferenceApiTests(ApiBase):
         self.put([self.a.pk])
         closed = make_activity(name='Closed', is_open=False)
         bad = [
-            [self.a.pk, self.a.pk],                                   # repeated
-            [self.a.pk, self.b.pk, self.c.pk] + [make_activity(name=f'x{i}').pk for i in range(3)],  # too many
-            [999_999],                                                # unknown
-            [closed.pk],                                              # closed
+            [self.a.pk, self.a.pk],
+            [self.a.pk, self.b.pk, self.c.pk] + [make_activity(name=f'x{i}').pk for i in range(3)],
+            [999_999],
+            [closed.pk],
             'not a list',
-            ['1', '2'],                                               # wrong type
+            ['1', '2'],
         ]
         for payload in bad:
             self.assertEqual(self.put(payload).status_code, 400, payload)
@@ -278,7 +276,7 @@ class StaffApiTests(ApiBase):
         make_activity(name='Closed', is_open=False)
         rows = self.client.get(self.url('api-forecast')).json()
         self.assertEqual([r['activity'] for r in rows], ['Art'])
-        self.assertTrue(rows[0]['low_confidence'])  # no history yet
+        self.assertTrue(rows[0]['low_confidence'])
         self.assertEqual(Activity.objects.count(), 2)
 
     def test_forecast_weeks_are_validated(self):

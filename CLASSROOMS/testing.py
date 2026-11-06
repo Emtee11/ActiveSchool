@@ -1,16 +1,9 @@
-"""Test helpers shared by several apps."""
 import threading
 
 from django.db import connection
 
 
 def run_concurrently(jobs):
-    """Run callables in separate threads released together by a barrier.
-
-    Returns ``(results, errors)``. Each thread closes its own database connection,
-    and the barrier makes the requests genuinely simultaneous rather than merely
-    close together, which is what exposes check-then-write races.
-    """
     barrier = threading.Barrier(len(jobs))
     results, errors = [], []
     guard = threading.Lock()
@@ -21,7 +14,7 @@ def run_concurrently(jobs):
             outcome = job()
             with guard:
                 results.append(outcome)
-        except Exception as exc:  # collected and asserted on by the tests
+        except Exception as exc:
             with guard:
                 errors.append(exc)
         finally:

@@ -1,4 +1,3 @@
-"""Tests for the atomic room booking check, including real concurrent requests."""
 from datetime import date, time
 
 from django.contrib.auth.models import User

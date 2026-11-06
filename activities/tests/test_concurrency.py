@@ -1,4 +1,3 @@
-"""Concurrency tests: the behaviour the upstream check-then-write logic cannot give."""
 from django.test import TransactionTestCase
 
 from activities.models import Activity, Enrolment

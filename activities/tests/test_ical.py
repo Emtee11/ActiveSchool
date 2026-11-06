@@ -1,4 +1,3 @@
-"""Tests for the iCalendar (.ics) export."""
 from datetime import date, datetime, timezone
 
 from django.test import TestCase
@@ -28,14 +27,14 @@ class FoldingTests(TestCase):
         self.assertGreater(len(parts), 1)
         self.assertLessEqual(len(parts[0].encode()), 75)
         self.assertTrue(all(len(p.encode()) <= 74 for p in parts[1:]))
-        self.assertEqual(''.join(parts), 'DESCRIPTION:' + 'x' * 200)  # nothing lost
+        self.assertEqual(''.join(parts), 'DESCRIPTION:' + 'x' * 200)
 
     def test_multibyte_characters_are_never_split(self):
         text = 'SUMMARY:' + 'é' * 100
         folded = ical.fold(text)
         self.assertEqual(folded.replace('\r\n ', ''), text)
         for part in folded.split('\r\n '):
-            part.encode('utf-8').decode('utf-8')  # raises if a character was cut in half
+            part.encode('utf-8').decode('utf-8')
 
 
 class DateTests(TestCase):
@@ -69,7 +68,7 @@ class BuildTests(TestCase):
 
     def test_event_has_weekly_recurrence_on_the_right_day_and_time(self):
         text = self.build(weeks=8)
-        self.assertIn('DTSTART:20261104T153000', text)   # first Wednesday on or after 2 Nov
+        self.assertIn('DTSTART:20261104T153000', text)
         self.assertIn('DTEND:20261104T163000', text)
         self.assertIn('RRULE:FREQ=WEEKLY;COUNT=8;BYDAY=WE', text)
         self.assertIn('DTSTAMP:20261102T093000Z', text)

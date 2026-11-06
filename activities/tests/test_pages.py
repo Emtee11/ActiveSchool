@@ -1,4 +1,3 @@
-"""System tests: the whole stack through the website, as a student and as staff."""
 from django.contrib.messages import get_messages
 from django.core import mail
 from django.test import TestCase
@@ -28,7 +27,6 @@ class PageAccessTests(TestCase):
                     reverse('activities:cancel', args=[1]),
                     reverse('activities:save-preferences')):
             self.assertEqual(self.client.get(url).status_code, 405, url)
-        # A student is turned away from the staff-only action before the method matters.
         self.assertEqual(self.client.get(reverse('activities:allocate')).status_code, 302)
         self.client.force_login(make_staff())
         self.assertEqual(self.client.get(reverse('activities:allocate')).status_code, 405)
@@ -46,7 +44,7 @@ class StudentPageTests(TestCase):
         self.assertContains(response, 'Chess')
         self.assertContains(response, '1 of 1')
         self.assertContains(response, 'Book')
-        self.assertContains(response, 'data-availability-url')  # live polling hook
+        self.assertContains(response, 'data-availability-url')
 
     def test_a_full_activity_offers_the_waiting_list(self):
         booking.book(make_student('first'), self.chess.pk)
@@ -92,8 +90,8 @@ class StudentPageTests(TestCase):
         booking.book(self.student, self.chess.pk)
         response = self.client.get(reverse('activities:mine'))
         self.assertContains(response, 'Chess')
-        self.assertContains(response, 'rank_5')  # five ranked choices
-        self.assertContains(response, 'calendar.ics')  # the "add to my calendar" link
+        self.assertContains(response, 'rank_5')
+        self.assertContains(response, 'calendar.ics')
 
     def test_choices_are_saved_in_rank_order(self):
         response = self.client.post(reverse('activities:save-preferences'),
@@ -178,8 +176,6 @@ class StaffPageTests(TestCase):
 
 
 class EndToEndScenarioTests(TestCase):
-    """A whole term in miniature, driven only through the website."""
-
     def test_a_term_of_booking_waiting_and_promotion(self):
         club = make_activity(name='Robotics', capacity=2, day='Wednesday')
         names = ['ann', 'ben', 'cat']
@@ -190,7 +186,6 @@ class EndToEndScenarioTests(TestCase):
             browser.force_login(user)
             browsers[name] = browser
 
-        # Three students go for two places.
         for name in names:
             browsers[name].post(reverse('activities:book', args=[club.pk]))
         self.assertEqual(Enrolment.objects.get(student=students['ann']).status, 'confirmed')
@@ -198,21 +193,17 @@ class EndToEndScenarioTests(TestCase):
         self.assertEqual(Enrolment.objects.get(student=students['cat']).status, 'waitlisted')
         self.assertEqual(Activity.objects.get(pk=club.pk).seats_taken, 2)
 
-        # The live availability feed shows the activity is full with one student waiting.
         feed = browsers['cat'].get(reverse('activities:api-availability')).json()
         self.assertEqual(feed, [{'id': club.pk, 'capacity': 2, 'free_seats': 0, 'waitlist_length': 1}])
 
-        # Ann leaves; Cat is promoted and told by email.
         mail.outbox.clear()
         ann_place = Enrolment.objects.get(student=students['ann'])
         browsers['ann'].post(reverse('activities:cancel', args=[ann_place.pk]))
         self.assertEqual(Enrolment.objects.get(student=students['cat']).status, 'confirmed')
         self.assertEqual([m.to for m in mail.outbox], [['cat@example.com']])
 
-        # Cat can now put the activity in her calendar; Ann's place is gone from hers.
         self.assertIn('SUMMARY:Robotics', browsers['cat'].get(reverse('activities:api-calendar')).content.decode())
         self.assertNotIn('SUMMARY:Robotics', browsers['ann'].get(reverse('activities:api-calendar')).content.decode())
 
-        # Throughout, the counter agrees with the confirmed places.
         self.assertEqual(booking.audit_seats(), [])
         self.assertEqual(Activity.objects.get(pk=club.pk).seats_taken, 2)

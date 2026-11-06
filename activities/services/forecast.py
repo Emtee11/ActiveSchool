@@ -1,18 +1,3 @@
-"""Weekly demand forecasting so staff can add sessions before a waiting list forms.
-
-The series is "new booking requests per week" for one activity. Several small,
-well understood models compete and the one with the lowest rolling-origin
-(one step ahead) error wins:
-
-* naive              : next week equals last week
-* moving average     : mean of the last three weeks
-* simple exponential smoothing (several smoothing weights)
-* Holt damped trend  : level plus a trend that fades out over time
-
-The naive error is always reported next to the winner's, because a forecast is
-only worth using if it beats "same as last week". Short series are flagged as
-low confidence instead of pretending to be precise.
-"""
 from dataclasses import dataclass
 
 MIN_POINTS_FOR_SELECTION = 6
@@ -22,9 +7,9 @@ MOVING_AVERAGE_WINDOW = 3
 @dataclass(frozen=True)
 class Forecast:
     method: str
-    values: tuple  # predicted requests for each of the next weeks
-    mae: float  # backtest error of the chosen method (None when too little data)
-    baseline_mae: float  # backtest error of the naive method
+    values: tuple
+    mae: float
+    baseline_mae: float
     low_confidence: bool
 
     @property
@@ -83,16 +68,11 @@ def _candidates():
 
 
 def one_step_mae(model, series, start: int) -> float:
-    """Mean absolute error of predicting each point from the points before it."""
     errors = [abs(series[t] - model(series[:t], 1)[0]) for t in range(start, len(series))]
     return sum(errors) / len(errors)
 
 
 def select_model(series):
-    """Pick the candidate with the lowest rolling one-step error.
-
-    Returns ``(name, function, mae, naive_mae)``.
-    """
     start = max(3, len(series) // 2)
     models = _candidates()
     scored = {name: one_step_mae(fn, series, start) for name, fn in models.items()}
@@ -101,7 +81,6 @@ def select_model(series):
 
 
 def forecast_demand(series, horizon: int = 4) -> Forecast:
-    """Forecast the next ``horizon`` weeks of requests from a weekly series."""
     series = [float(v) for v in series]
     if not series:
         return Forecast('no data', tuple([0.0] * horizon), None, None, True)
@@ -112,10 +91,7 @@ def forecast_demand(series, horizon: int = 4) -> Forecast:
                     round(naive_mae, 3), False)
 
 
-# --- database layer -------------------------------------------------------
-
 def weekly_demand(activity, today=None) -> list:
-    """Booking requests per completed week, oldest first, gaps filled with zero."""
     from datetime import timedelta
 
     from django.utils import timezone
@@ -129,7 +105,7 @@ def weekly_demand(activity, today=None) -> list:
     for stamp in stamps:
         day = timezone.localtime(stamp).date() if timezone.is_aware(stamp) else stamp.date()
         monday = day - timedelta(days=day.weekday())
-        if monday < this_monday:  # the current week is incomplete, so leave it out
+        if monday < this_monday:
             counts[monday] = counts.get(monday, 0) + 1
     if not counts:
         return []
@@ -139,7 +115,6 @@ def weekly_demand(activity, today=None) -> list:
 
 
 def forecast_activities(horizon: int = 4, today=None) -> list:
-    """One row per open activity: expected requests against free places."""
     from ..models import Activity
 
     rows = []
