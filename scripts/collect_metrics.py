@@ -1,16 +1,4 @@
 #!/usr/bin/env python
-"""Collect the software metrics used for the before/after comparison (Task 8).
-
-Usage:
-    python scripts/collect_metrics.py <project_dir> [--out metrics.json]
-
-The same script is run against the untouched upstream code and against the
-enhanced code, so both sets of numbers come from an identical method:
-
-* test outcome        : parsed from ``manage.py test`` output
-* statement coverage  : coverage.py, production code only (tests/migrations omitted)
-* cyclomatic complexity, maintainability index, SLOC : radon (production code only)
-"""
 import argparse
 import json
 import os
@@ -117,8 +105,11 @@ def dynamic_metrics(root: Path) -> dict:
     }
 
 
+DESCRIPTION = 'Collect tests, coverage, complexity and maintainability for a project.'
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=DESCRIPTION)
     parser.add_argument('project_dir')
     parser.add_argument('--out')
     args = parser.parse_args()

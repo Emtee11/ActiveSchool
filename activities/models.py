@@ -12,14 +12,6 @@ YEAR_MAX = 13
 
 
 class Activity(models.Model):
-    """A weekly extracurricular session with a fixed number of places.
-
-    ``seats_taken`` is a counter that is only ever changed by a single atomic
-    conditional UPDATE (see ``services.booking.claim_seat``). The CHECK
-    constraints below mean the database itself refuses to overbook, even if
-    application code has a bug.
-    """
-
     name = models.CharField(max_length=120)
     description = models.TextField(blank=True)
     organiser = models.ForeignKey(
@@ -95,8 +87,6 @@ class Activity(models.Model):
 
 
 class Enrolment(models.Model):
-    """A student's place (or waiting list position) on an activity."""
-
     class Status(models.TextChoices):
         CONFIRMED = 'confirmed', 'Confirmed'
         WAITLISTED = 'waitlisted', 'Waitlisted'
@@ -118,8 +108,6 @@ class Enrolment(models.Model):
     class Meta:
         ordering = ['created_at', 'id']
         constraints = [
-            # A student holds at most one live enrolment (confirmed or waiting)
-            # per activity. Cancelled rows are kept as history, so they are excluded.
             models.UniqueConstraint(
                 fields=['activity', 'student'],
                 condition=~Q(status='cancelled'),
@@ -133,7 +121,6 @@ class Enrolment(models.Model):
 
     @property
     def waitlist_position(self):
-        """1-based place in the queue, or None when not waitlisted."""
         if self.status != self.Status.WAITLISTED:
             return None
         ahead = Enrolment.objects.filter(
@@ -143,8 +130,6 @@ class Enrolment(models.Model):
 
 
 class Preference(models.Model):
-    """A student's ranked wish (rank 1 is the favourite) used by the allocator."""
-
     student = models.ForeignKey(User, on_delete=models.CASCADE, related_name='activity_preferences')
     activity = models.ForeignKey(Activity, on_delete=models.CASCADE, related_name='preferences')
     rank = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
@@ -161,8 +146,6 @@ class Preference(models.Model):
 
 
 class AllocationRun(models.Model):
-    """Audit record of one allocation, so results can be compared and explained."""
-
     class Method(models.TextChoices):
         OPTIMAL = 'optimal', 'Optimised (constraint solver)'
         FCFS = 'fcfs', 'First come, first served'

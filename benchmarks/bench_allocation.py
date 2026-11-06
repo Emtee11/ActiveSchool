@@ -1,11 +1,4 @@
 #!/usr/bin/env python
-"""Benchmark: optimised allocation versus first come, first served.
-
-    python benchmarks/bench_allocation.py [--out docs/metrics/allocation_benchmark.json]
-
-Runs several cohort sizes over several random seeds on SYNTHETIC data (see
-activities/synthetic.py) and reports the mean of each metric per method.
-"""
 import argparse
 import json
 import statistics
@@ -17,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from activities.services import allocation  # noqa: E402
 from activities.synthetic import make_allocation_problem  # noqa: E402
 
-SCENARIOS = [  # (students, slots per student)
+SCENARIOS = [
     (100, 1),
     (200, 1),
     (400, 1),

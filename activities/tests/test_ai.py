@@ -1,4 +1,3 @@
-"""Tests for recommendations, demand forecasting and the synthetic data they are measured on."""
 from datetime import date, datetime, time, timedelta
 
 import numpy as np
@@ -79,7 +78,7 @@ class RecommendForStudentTests(TestCase):
         me, others = make_student('me'), [make_student(f'o{i}') for i in range(3)]
         booking.book(me, chess.pk)
         for student in others:
-            booking.book(student, clash.pk)  # popular, but overlaps Chess, which I attend
+            booking.book(student, clash.pk)
             booking.book(student, free.pk)
 
         names = [item['activity'].name for item in recommend.recommend_for_student(me, k=10)]
@@ -116,7 +115,7 @@ class ForecastModelTests(SimpleTestCase):
         out = forecast.holt_damped(series, 6, alpha=0.6, beta=0.3)
         self.assertGreater(out[0], series[-1] - 1)
         gaps = np.diff(out)
-        self.assertTrue(all(gaps[i + 1] <= gaps[i] + 1e-9 for i in range(len(gaps) - 1)))  # damping
+        self.assertTrue(all(gaps[i + 1] <= gaps[i] + 1e-9 for i in range(len(gaps) - 1)))
 
     def test_forecasts_never_go_below_zero(self):
         out = forecast.holt_damped([20, 10, 5, 2, 1, 0, 0], 8, alpha=0.6, beta=0.3)
@@ -153,7 +152,7 @@ class ForecastModelTests(SimpleTestCase):
 
 
 class WeeklyDemandTests(TestCase):
-    today = date(2026, 11, 11)  # a Wednesday; this week began on Monday 9 November
+    today = date(2026, 11, 11)
 
     def stamp(self, day):
         return timezone.make_aware(datetime.combine(day, time(10, 0)))
@@ -167,9 +166,9 @@ class WeeklyDemandTests(TestCase):
 
     def test_series_counts_requests_per_completed_week_with_gaps_filled(self):
         activity = make_activity()
-        self.add(activity, date(2026, 10, 19), 3)   # week of 19 Oct
-        self.add(activity, date(2026, 11, 3), 2)    # week of 2 Nov (26 Oct week has none)
-        self.add(activity, date(2026, 11, 10), 9)   # current week: excluded
+        self.add(activity, date(2026, 10, 19), 3)
+        self.add(activity, date(2026, 11, 3), 2)
+        self.add(activity, date(2026, 11, 10), 9)
         self.assertEqual(forecast.weekly_demand(activity, today=self.today), [3, 0, 2])
 
     def test_no_history_gives_an_empty_series(self):

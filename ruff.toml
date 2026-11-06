@@ -1,5 +1,4 @@
-# Linting rules for CI. Defaults (pyflakes errors and basic pycodestyle checks)
-# are enough to catch dead code and real mistakes without churning legacy style.
+# the defaults catch dead code and real mistakes without churning legacy style
 extend-exclude = [".venv", "venv", "staticfiles", "media"]
 
 [lint]

@@ -27,8 +27,7 @@ class StudentProfile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='studentprofile')
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='undergrad')
-    # School year (1 to 13). Stored instead of a date of birth so that activity
-    # eligibility can be checked while holding as little personal data as possible.
+    # a year group, not a date of birth, keeps the data held about children small
     year_group = models.PositiveSmallIntegerField(
         null=True,
         blank=True,

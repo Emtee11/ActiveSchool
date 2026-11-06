@@ -1,23 +1,3 @@
-"""Race-safe booking, cancellation and automatic waiting list promotion.
-
-Why this is safe under concurrency
-----------------------------------
-The upstream room booking reads existing bookings, decides there is room, and
-only then writes. Two requests can both read "one place left" and both write.
-
-Here the capacity decision and the write are one statement::
-
-    UPDATE activity SET seats_taken = seats_taken + 1
-    WHERE id = %s AND seats_taken < capacity
-
-The database applies it atomically, so exactly one concurrent caller sees
-"1 row updated" for the last place. A CHECK constraint on the table is a second
-line of defence, and a partial unique index stops one student holding the same
-activity twice. Booking and cancelling run inside ``transaction.atomic()``;
-with SQLite the blocks start as ``BEGIN IMMEDIATE`` (see settings) and on
-PostgreSQL the student row is locked with ``SELECT ... FOR UPDATE``, so
-operations for one student are serialised and cannot create a timetable clash.
-"""
 from django.contrib.auth.models import User
 from django.db import IntegrityError, transaction
 from django.db.models import F
@@ -28,8 +8,6 @@ from . import notify
 
 
 class BookingError(Exception):
-    """Base class. ``code`` and ``http_status`` let the API explain the refusal."""
-
     code = 'booking_error'
     http_status = 400
     default_message = 'The booking could not be made.'
@@ -63,12 +41,12 @@ class TimeClash(BookingError):
 
 
 def lock_student(student) -> None:
-    """Serialise operations per student on databases that support row locks."""
+    # row lock on PostgreSQL; SQLite relies on BEGIN IMMEDIATE
     User.objects.select_for_update().filter(pk=student.pk).first()
 
 
 def claim_seat(activity_id: int) -> bool:
-    """Atomically take one place. True only if a place really was free."""
+    # a single atomic UPDATE, so only one caller can take the last place
     return bool(
         Activity.objects.filter(pk=activity_id, seats_taken__lt=F('capacity')).update(
             seats_taken=F('seats_taken') + 1
@@ -96,7 +74,6 @@ def check_eligibility(student, activity: Activity) -> None:
 
 
 def clashing_enrolments(student, activity: Activity):
-    """Confirmed enrolments of ``student`` that overlap ``activity`` in time."""
     return Enrolment.objects.filter(
         student=student,
         status=Enrolment.Status.CONFIRMED,
@@ -107,11 +84,6 @@ def clashing_enrolments(student, activity: Activity):
 
 
 def book(student, activity_id: int) -> Enrolment:
-    """Join an activity. The result is CONFIRMED, or WAITLISTED when full.
-
-    Raises ``Activity.DoesNotExist`` for an unknown id and a ``BookingError``
-    subclass when the rules refuse the booking.
-    """
     try:
         with transaction.atomic():
             lock_student(student)
@@ -126,11 +98,10 @@ def book(student, activity_id: int) -> Enrolment:
             enrolment = Enrolment.objects.create(
                 activity=activity, student=student, status=Enrolment.Status.WAITLISTED
             )
-            # Everyone joins the queue first, then seats are handed out in
-            # queue order. That keeps first-come-first-served fair even when a
-            # place has just been freed.
+            # join the queue, then hand out seats in queue order
             fill_seats(activity.pk, fresh_enrolment_id=enrolment.pk)
-    except IntegrityError as exc:  # lost a race for the unique index
+    except IntegrityError as exc:
+        # lost a race for the unique index
         raise AlreadyEnrolled() from exc
     enrolment = Enrolment.objects.select_related('activity', 'student').get(pk=enrolment.pk)
     notify.booking_result(enrolment)
@@ -138,16 +109,12 @@ def book(student, activity_id: int) -> Enrolment:
 
 
 def fill_seats(activity_id: int, fresh_enrolment_id=None) -> list:
-    """Promote waiting students, oldest first, while places remain.
-
-    Returns the enrolments that were promoted. A waiting student whose
-    timetable now clashes with a confirmed activity is skipped, not dropped.
-    """
     promoted = []
     with transaction.atomic():
         activity = Activity.objects.get(pk=activity_id)
         if activity.free_seats == 0:
             return promoted
+        # oldest waiting student first
         waiting = Enrolment.objects.filter(
             activity_id=activity_id, status=Enrolment.Status.WAITLISTED
         ).select_related('student', 'activity').order_by('created_at', 'id')
@@ -160,7 +127,7 @@ def fill_seats(activity_id: int, fresh_enrolment_id=None) -> list:
             updated = Enrolment.objects.filter(pk=enrolment.pk, status=Enrolment.Status.WAITLISTED).update(
                 status=Enrolment.Status.CONFIRMED, source=source, confirmed_at=timezone.now()
             )
-            if not updated:  # another worker promoted this student first
+            if not updated:
                 release_seat(activity_id)
                 continue
             promoted.append(enrolment)
@@ -168,11 +135,6 @@ def fill_seats(activity_id: int, fresh_enrolment_id=None) -> list:
 
 
 def cancel(enrolment_id: int, student=None):
-    """Cancel an enrolment and promote the next waiting student.
-
-    Returns ``(enrolment, promoted_enrolments)``. Cancelling twice is harmless.
-    Pass ``student`` to make sure a student can only cancel their own place.
-    """
     with transaction.atomic():
         lookup = {'pk': enrolment_id}
         if student is not None:
@@ -194,7 +156,6 @@ def cancel(enrolment_id: int, student=None):
 
 
 def set_capacity(activity: Activity, capacity: int) -> list:
-    """Change capacity, refusing to go below taken places, and promote the queue."""
     if capacity < 1:
         raise BookingError('Capacity must be at least 1.')
     with transaction.atomic():
@@ -208,11 +169,6 @@ def set_capacity(activity: Activity, capacity: int) -> list:
 
 
 def audit_seats() -> list:
-    """Find activities whose counter disagrees with their confirmed enrolments.
-
-    The counter is maintained by atomic updates so this should always return an
-    empty list; it exists as a safety net and is exercised by the test suite.
-    """
     problems = []
     for activity in Activity.objects.all():
         confirmed = activity.enrolments.filter(status=Enrolment.Status.CONFIRMED).count()

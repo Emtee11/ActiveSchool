@@ -1,10 +1,3 @@
-"""Allocate activity places from students' ranked choices.
-
-    python manage.py allocate_activities [--method optimal|fcfs] [--max-activities 2] [--apply]
-
-Without --apply this is a preview and changes nothing, so the two methods can be
-compared on the same data before anything is committed.
-"""
 from django.core.management.base import BaseCommand, CommandError
 
 from activities.models import AllocationRun

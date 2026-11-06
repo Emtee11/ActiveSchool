@@ -1,11 +1,3 @@
-"""Create SYNTHETIC demo data so the whole system can be tried in one step.
-
-    python manage.py seed_demo [--students 60] [--seed 1] [--reset]
-
-Nothing here is real student data. Names are ``demo_student001`` and so on, all
-accounts share one clearly labelled demo password, and the generators are
-seeded so a run can be repeated exactly.
-"""
 from datetime import datetime, time, timedelta
 
 from django.contrib.auth.hashers import make_password
@@ -20,7 +12,7 @@ from activities.models import Activity, AllocationRun, Enrolment, Preference
 from activities.services import booking
 from classroom.models import Block, Classroom
 
-DEMO_PASSWORD = 'activeschool-demo'  # demo accounts only
+DEMO_PASSWORD = 'activeschool-demo'
 HISTORY_WEEKS = 20
 ACTIVITY_COUNT = 12
 
@@ -39,7 +31,6 @@ class Command(BaseCommand):
             raise CommandError('Use at least 10 students.')
         if Activity.objects.exists() and not options['reset']:
             raise CommandError('Activities already exist. Run with --reset to replace the demo data.')
-        # Seeding books dozens of places through the real service; do not print an email for each.
         with override_settings(EMAIL_BACKEND='django.core.mail.backends.dummy.EmailBackend'):
             with transaction.atomic():
                 if options['reset']:
@@ -49,20 +40,19 @@ class Command(BaseCommand):
             self.stdout.write(line)
 
     def reset(self):
-        Activity.objects.all().delete()  # cascades to enrolments and preferences
+        Activity.objects.all().delete()
         AllocationRun.objects.all().delete()
         User.objects.filter(username__startswith='demo_').delete()
 
     def create_accounts(self, student_count):
-        password = make_password(DEMO_PASSWORD)  # hash once: hashing 60 times is slow
+        password = make_password(DEMO_PASSWORD)
         teacher = User.objects.create(username='demo_teacher', password=password, is_staff=True,
                                       email='teacher@activeschool.local')
-        # The accounts signal creates a StudentProfile for every non-staff user.
         students = []
         for number in range(1, student_count + 1):
             user = User.objects.create(username=f'demo_student{number:03d}', password=password,
                                        email=f'student{number:03d}@activeschool.local')
-            user.studentprofile.year_group = 7 + (number * 7) % 5  # years 7 to 11
+            user.studentprofile.year_group = 7 + (number * 7) % 5
             user.studentprofile.save()
             students.append(user)
         return teacher, students
@@ -84,8 +74,6 @@ class Command(BaseCommand):
         return activities
 
     def place_students(self, students, activities, seed):
-        """The first 30% already hold places (made through the real booking service);
-        the rest submit ranked choices for the allocator. Returns (booked, already_booked)."""
         cohort, _ = synthetic.make_allocation_problem(len(students), seed=seed, n_activities=ACTIVITY_COUNT,
                                                       slots=2)
         wishes = {spec.id: spec.preferences for spec in cohort}
@@ -123,7 +111,6 @@ class Command(BaseCommand):
         ]
 
     def create_history(self, activities, students, seed):
-        """Past requests as cancelled rows, backdated week by week, for the forecast."""
         today = timezone.localdate()
         this_monday = today - timedelta(days=today.weekday())
         for index, activity in enumerate(activities):
@@ -136,5 +123,4 @@ class Command(BaseCommand):
                               status=Enrolment.Status.CANCELLED, cancelled_at=stamp)
                     for n in range(count)
                 )
-                # created_at is auto_now_add, so it can only be backdated after creation.
                 Enrolment.objects.filter(pk__in=[r.pk for r in rows]).update(created_at=stamp)

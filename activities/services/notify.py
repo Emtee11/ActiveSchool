@@ -1,4 +1,3 @@
-"""Email notifications. A failing mail server must never break a booking."""
 import logging
 
 from django.conf import settings
@@ -12,7 +11,7 @@ def _send(user, subject: str, body: str) -> bool:
         return False
     try:
         send_mail(subject, body, settings.DEFAULT_FROM_EMAIL, [user.email])
-    except Exception:  # delivery problems are logged, never raised
+    except Exception:
         logger.exception('Could not send "%s" to user %s', subject, user.pk)
         return False
     return True
@@ -38,7 +37,6 @@ def booking_result(enrolment) -> bool:
 
 
 def promoted(enrolments) -> int:
-    """Tell students a waiting list place has become a confirmed one."""
     sent = 0
     for enrolment in enrolments:
         activity = enrolment.activity

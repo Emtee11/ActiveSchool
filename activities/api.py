@@ -1,4 +1,3 @@
-"""JSON API. Everything here is a thin layer over ``activities.services``."""
 from django.db import transaction
 from django.db.models import Count, Q
 from django.http import HttpResponse
@@ -42,7 +41,6 @@ def activity_list(request):
 @api_view(['GET'])
 @permission_classes([IsAuthenticated])
 def availability(request):
-    """Compact figures the activity page polls to keep seat counts live."""
     rows = annotated_activities().filter(is_open=True)
     return Response([
         {'id': a.pk, 'capacity': a.capacity, 'free_seats': a.free_seats, 'waitlist_length': a.waiting}
@@ -101,7 +99,6 @@ def my_calendar(request):
 
 
 def save_preferences(student, activity_ids):
-    """Replace a student's ranked wishes. Returns an error message or None."""
     if not isinstance(activity_ids, list) or not all(isinstance(i, int) for i in activity_ids):
         return 'activity_ids must be a list of activity ids.'
     if len(activity_ids) != len(set(activity_ids)):
@@ -162,8 +159,7 @@ def run_allocation(request):
     if not 1 <= max_activities <= MAX_WISHES:
         return Response({'error': 'invalid_max_activities', 'detail': f'max_activities must be 1 to {MAX_WISHES}.'},
                         status=400)
-    # bool('false') is True in Python, so read the flag explicitly. Applying an
-    # allocation changes real bookings, so anything unclear is treated as a dry run.
+    # bool('false') is True, so read the flag explicitly; anything unclear is a preview
     apply_result = request.data.get('apply') in (True, 'true', 'True', '1', 1)
     record, stats = allocate.run(method, max_activities, apply=apply_result, user=request.user)
     return Response({'run_id': record.pk, 'applied': record.applied, 'stats': stats}, status=status.HTTP_201_CREATED)

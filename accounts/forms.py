@@ -49,8 +49,7 @@ class BookingForm(forms.ModelForm):
     )
 
     def __init__(self, *args, user=None, **kwargs):
-        # booking.views passes the requesting user. Accepting it here fixes a crash
-        # (TypeError) that made the booking page return HTTP 500 for every user.
+        # the booking view passes the user; the form used to reject it and crash
         self.user = user
         super().__init__(*args, **kwargs)
 

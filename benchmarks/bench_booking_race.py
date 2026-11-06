@@ -1,20 +1,4 @@
 #!/usr/bin/env python
-"""Benchmark: does simultaneous booking ever hand out more than is available?
-
-    python benchmarks/bench_booking_race.py [--trials 40] [--out docs/metrics/booking_race_benchmark.json]
-
-Each trial releases many threads at the same instant (a barrier) at one slot and
-counts how many succeed. Two scenarios, each run with the upstream pattern and
-with the fixed code:
-
-* room booking : one room, one time slot, many staff requesting it
-* activity     : one activity with limited places, many students requesting it
-
-The "original" functions below copy the upstream pattern exactly: read to decide
-whether there is room, then write, as two separate steps with nothing joining them.
-A real file database is used (a temporary SQLite file) so connections genuinely
-interleave.
-"""
 import argparse
 import json
 import os
@@ -54,7 +38,6 @@ ACTIVITY_CAPACITY = 5
 
 
 def race(jobs):
-    """Run callables in threads released together. Returns (results, errors, seconds)."""
     barrier = threading.Barrier(len(jobs))
     results, errors, guard = [], [], threading.Lock()
 
@@ -64,7 +47,7 @@ def race(jobs):
             outcome = job()
             with guard:
                 results.append(outcome)
-        except Exception as exc:  # recorded and reported, never hidden
+        except Exception as exc:
             with guard:
                 errors.append(f'{type(exc).__name__}: {exc}')
         finally:
@@ -79,8 +62,7 @@ def race(jobs):
     return results, errors, clock.perf_counter() - started
 
 
-# --- the upstream pattern: decide by reading, then write -----------------
-
+# the upstream pattern: decide by reading, then write
 def original_room_booking(user, room, day):
     candidate = Booking(user=user, classroom=room, date=day, start_time=time(10), end_time=time(11))
     taken = Booking.objects.filter(classroom=room, date=day, start_time__lt=candidate.end_time,
@@ -99,8 +81,6 @@ def original_style_activity_booking(student, activity_id):
     Enrolment.objects.create(activity=activity, student=student, status=status)
     return status
 
-
-# --- scenarios ------------------------------------------------------------
 
 def summarise(label, trials, worst, bad, errors, seconds, allowed):
     return {
@@ -142,8 +122,6 @@ def room_scenario(trials, fixed):
 
 
 def activity_scenario(trials, fixed):
-    # Separate students per method: the original code ignores clashes, so its bookings
-    # would otherwise (correctly) block the fixed code from booking the same slots.
     pool = 'fixed' if fixed else 'original'
     students = [User.objects.get_or_create(username=f'bench_{pool}_student{i}')[0]
                 for i in range(THREADS_ACTIVITY)]
@@ -154,8 +132,6 @@ def activity_scenario(trials, fixed):
     all_errors, elapsed = [], 0.0
     weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']
     for trial in range(trials):
-        # A different weekly slot per trial: the same students are reused, and the
-        # system rightly refuses to put one student on two overlapping activities.
         hour = 6 + trial // len(weekdays)
         activity = Activity.objects.create(
             name=f'Bench {"fixed" if fixed else "original"} {trial}', day=weekdays[trial % len(weekdays)],

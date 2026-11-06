@@ -1,19 +1,4 @@
 #!/usr/bin/env python
-"""Benchmark: recommendation hit rate and forecast accuracy against baselines.
-
-    python benchmarks/bench_ai.py [--out docs/metrics/ai_benchmark.json]
-
-Both evaluations use SYNTHETIC data with planted structure (see
-activities/synthetic.py), so they show whether the methods can recover real
-structure when it exists, not how they would score at a particular school.
-
-Recommendations: leave one joined activity out per student and check it appears
-in their top 3, against a "suggest the most popular activities" baseline.
-
-Forecasting: for each series, the model is chosen using only the first part of
-the history and then judged on the weeks that follow, against "same as last
-week". Choosing and judging on different weeks avoids flattering the model.
-"""
 import argparse
 import json
 import statistics

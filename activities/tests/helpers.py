@@ -1,4 +1,3 @@
-"""Small builders shared by the activities tests (no external factory library)."""
 from datetime import time
 
 from django.contrib.auth.models import User
@@ -8,9 +7,9 @@ from CLASSROOMS.testing import run_concurrently  # noqa: F401  (re-exported for 
 
 
 def make_student(username, year_group=9, email=''):
-    # No password: hashing is deliberately slow and these tests use force_login.
+    # no password: hashing is slow and the tests use force_login
     user = User.objects.create(username=username, email=email)
-    profile = user.studentprofile  # created by the accounts signal
+    profile = user.studentprofile
     profile.year_group = year_group
     profile.save()
     return user

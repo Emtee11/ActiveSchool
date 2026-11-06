@@ -1,13 +1,4 @@
 #!/usr/bin/env python
-"""Fail when any production function exceeds a cyclomatic complexity limit.
-
-Used as a CI quality gate. The worst function in the upstream project scores 14,
-so the default limit of 15 stops complexity from growing beyond what the
-project already tolerated.
-
-Usage:
-    python scripts/check_complexity.py [--max 15] [project_dir]
-"""
 import argparse
 import sys
 from pathlib import Path
@@ -17,8 +8,11 @@ from radon.complexity import cc_visit
 from collect_metrics import is_test_file, python_files
 
 
+DESCRIPTION = 'Fail when any production function is more complex than the limit.'
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=DESCRIPTION)
     parser.add_argument('project_dir', nargs='?', default='.')
     parser.add_argument('--max', type=int, default=15, dest='limit')
     args = parser.parse_args()

@@ -1,28 +1,3 @@
-"""Preference based allocation of limited activity places.
-
-Everything here is a pure function: plain data in, plain data out, no database.
-That keeps the algorithm easy to unit test and to benchmark.
-
-Two methods are provided so the improvement can be measured against the
-behaviour a school gets without it:
-
-``allocate_fcfs``
-    First come, first served. Students are served in the order they submitted
-    their wishes and each takes their best option that still has room. This is
-    what happens when places are simply given to whoever clicks first.
-
-``allocate_optimal``
-    Models the whole cohort as one constraint problem and solves it with
-    Google OR-Tools CP-SAT. The rules are:
-
-    * an activity never receives more students than it has places;
-    * a student receives at most ``slots`` activities;
-    * a student is never given two activities that overlap in time;
-    * the objective is lexicographic. First maximise the number of students who
-      receive at least one place (fairness: nobody is left out while another
-      student takes two options), then maximise the total preference score,
-      where a student's rank 1 choice is worth the most.
-"""
 import time as clock
 from collections import defaultdict
 from dataclasses import dataclass
@@ -36,7 +11,7 @@ STATUS_FALLBACK = 'FALLBACK_FCFS'
 @dataclass(frozen=True)
 class ActivitySpec:
     id: int
-    capacity: int  # places still available
+    capacity: int
     day: str
     start: time
     end: time
@@ -48,20 +23,19 @@ class ActivitySpec:
 @dataclass(frozen=True)
 class StudentSpec:
     id: int
-    preferences: tuple  # activity ids, favourite first
-    slots: int = 1  # how many more activities this student may receive
+    preferences: tuple
+    slots: int = 1
 
 
 @dataclass
 class Allocation:
     method: str
-    assignments: dict  # student id -> list of activity ids
+    assignments: dict
     status: str
     runtime_ms: float
 
 
 def rank_weight(rank: int, max_rank: int) -> int:
-    """Score for receiving a student's ``rank``-th choice (rank 1 is best)."""
     return max_rank - rank + 1
 
 
@@ -74,7 +48,6 @@ def _elapsed_ms(started: float) -> float:
 
 
 def allocate_fcfs(students, activities: dict) -> Allocation:
-    """Serve students in list order, each taking the best option still available."""
     started = clock.perf_counter()
     remaining = {a.id: a.capacity for a in activities.values()}
     assignments = {}
@@ -96,7 +69,6 @@ def allocate_fcfs(students, activities: dict) -> Allocation:
 
 
 def _create_variables(model, students, activities):
-    """One yes/no variable per (student, activity) the student asked for."""
     variables, by_activity = {}, defaultdict(list)
     for student in students:
         for activity_id in student.preferences:
@@ -117,11 +89,6 @@ def _clash(cache: dict, activities: dict, first: int, second: int) -> bool:
 
 
 def _constrain_student(model, student, activities, variables, clash_cache, max_rank):
-    """Add one student's rules to the model.
-
-    Returns ``(covered_variable, score_terms, best_possible_score)``; the
-    variable is None when the student has nothing to be allocated.
-    """
     own = [(a, variables[student.id, a]) for a in dict.fromkeys(student.preferences)
            if (student.id, a) in variables]
     if not own or student.slots <= 0:
@@ -145,19 +112,17 @@ def _solve(model, time_limit: float):
 
     solver = cp_model.CpSolver()
     solver.parameters.max_time_in_seconds = time_limit
-    solver.parameters.num_workers = 1  # single worker keeps results reproducible
+    # one worker keeps results reproducible
+    solver.parameters.num_workers = 1
     solver.parameters.random_seed = 0
-    # Use the full LP relaxation. This is an assignment style problem, which the LP
-    # solves almost exactly: without it a single worker was still searching after
-    # 20 seconds on 200 students, with it the optimum is proven in about 0.2 seconds.
+    # the full LP relaxation proves optimality in about 0.2 s instead of timing out
     solver.parameters.linearization_level = 2
     status = solver.Solve(model)
     return solver, status, status in (cp_model.OPTIMAL, cp_model.FEASIBLE)
 
 
 def allocate_optimal(students, activities: dict, time_limit: float = 10.0) -> Allocation:
-    """Solve the whole allocation at once with CP-SAT (see module docstring)."""
-    from ortools.sat.python import cp_model  # imported lazily: it is slow to load
+    from ortools.sat.python import cp_model
 
     started = clock.perf_counter()
     model = cp_model.CpModel()
@@ -176,7 +141,7 @@ def allocate_optimal(students, activities: dict, time_limit: float = 10.0) -> Al
             score_terms.extend(terms)
             best_possible += best
 
-    # Coverage outweighs any possible change in total score, so it is optimised first.
+    # coverage outweighs any change in total score, so it is optimised first
     model.Maximize((best_possible + 1) * sum(covered) + sum(score_terms))
 
     solver, status, solved = _solve(model, time_limit)
@@ -192,7 +157,6 @@ def allocate_optimal(students, activities: dict, time_limit: float = 10.0) -> Al
 
 
 def _score_assignments(allocation: Allocation, by_id: dict, max_rank: int):
-    """Return ``(ranks_received, total_score, students_given_their_first_choice)``."""
     ranks, score, first_choice = [], 0, 0
     for student_id, activity_ids in allocation.assignments.items():
         preferences = by_id[student_id].preferences
@@ -206,7 +170,6 @@ def _score_assignments(allocation: Allocation, by_id: dict, max_rank: int):
 
 
 def _best_possible_score(wanting, max_rank: int) -> int:
-    """Score if every student received their top choices, ignoring capacity."""
     return sum(
         sum(rank_weight(r, max_rank) for r in range(1, min(s.slots, len(s.preferences)) + 1))
         for s in wanting
@@ -218,7 +181,6 @@ def _percent(part, whole) -> float:
 
 
 def summarise(allocation: Allocation, students) -> dict:
-    """Measure how good an allocation is, so methods can be compared fairly."""
     by_id = {s.id: s for s in students}
     wanting = [s for s in students if s.preferences and s.slots > 0]
     max_rank = _max_rank(students)
