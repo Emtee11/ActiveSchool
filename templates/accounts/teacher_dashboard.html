@@ -47,7 +47,7 @@
 
     <div class="card mb-6">
         <h3>Timetable Calendar</h3>
-        <div id="teacherCalendar" class="calendar-container"></div>
+        <div id="teacherCalendar" class="calendar-container" data-teacher="{{ request.user.username }}"></div>
     </div>
 
     <div class="card mb-6">
@@ -112,5 +112,5 @@
 {% endblock %}
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.0/main.min.js"></script>
-<script src="{% static 'js/teacher_dashboard.js' %}"></script>
+<script src="{% static 'js/teacher_dashboard.js' %}?v=3"></script>
 {% endblock %}

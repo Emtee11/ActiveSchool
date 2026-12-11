@@ -1,6 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
 
-/* Reset and Base */
 * {
     margin: 0;
     padding: 0;
@@ -20,17 +19,16 @@ body.dark {
     color: #E0E0E0;
 }
 
-/* Typography */
 h1 { font-size: 2rem; font-weight: 600; margin-bottom: 1.5rem; }
 h2 { font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem; }
 h3 { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.75rem; }
 
-/* Links */
 a { color: #0071E3; text-decoration: none; transition: color 0.3s; }
 a:hover { color: #005BB5; }
 
-/* Buttons */
 button, .btn {
+    display: inline-block;
+    text-decoration: none;
     padding: 0.75rem 1.5rem;
     border-radius: 12px;
     border: none;
@@ -57,7 +55,6 @@ button, .btn {
 }
 .btn-link:hover { color: #0071E3; }
 
-/* Status Badges */
 .badge {
     padding: 5px 10px;
     border-radius: 12px;
@@ -76,7 +73,6 @@ button, .btn {
     background-color: #ffc107; /* Yellow for pending */
 }
 
-/* Cards */
 .card {
     background-color: #fff;
     border-radius: 12px;
@@ -89,7 +85,6 @@ button, .btn {
 .card:hover { transform: translateY(-4px); }
 body.dark .card { background-color: #1C2526; }
 
-/* Forms */
 input, select, textarea {
     padding: 0.75rem;
     border: 1px solid #E8EAED;
@@ -111,7 +106,6 @@ body.dark input, body.dark select, body.dark textarea {
     color: #E0E0E0;
 }
 
-/* Tables */
 table {
     width: 100%;
     border-collapse: collapse;
@@ -128,7 +122,6 @@ body.dark table { background-color: #1C2526; }
 body.dark th { background-color: #2C2F33; }
 body.dark tr:hover { background-color: #2C2F33; }
 
-/* Sidebar */
 .sidebar {
     width: 100%;
     max-width: 250px;
@@ -168,12 +161,13 @@ body.dark tr:hover { background-color: #2C2F33; }
 
 .sidebar a:hover, .sidebar a.active { background-color: #2C2F33; color: #0071E3; }
 .sidebar svg { margin-right: 0.75rem; }
+.sidebar button.btn-link { color: #E0E0E0 !important; padding: 0.75rem 1rem !important; }
 
-/* Navbar */
 .navbar {
     background-color: #fff;
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    padding: 1rem;
+    padding: 1rem 5rem 1rem 1rem;
+    margin-left: 250px;
 }
 
 body.dark .navbar {
@@ -181,10 +175,8 @@ body.dark .navbar {
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
 }
 
-/* Main Content */
 main { padding: 1.5rem; max-width: 1200px; margin: 0 auto; margin-left: 250px; }
 
-/* Hero Section */
 .hero {
     background: linear-gradient(to right, #E8F0FE, #F1F3F4);
     padding: 4rem 1.5rem;
@@ -195,7 +187,6 @@ main { padding: 1.5rem; max-width: 1200px; margin: 0 auto; margin-left: 250px; }
 
 body.dark .hero { background: linear-gradient(to right, #1C2526, #2C2F33); }
 
-/* Calendar Styling */
 .calendar-container {
     background: white;
     border-radius: 12px;
@@ -209,7 +200,6 @@ body.dark .calendar-container { background: #1C2526; }
 .fc-button { background-color: #0071E3 !important; border: none !important; }
 .fc-button:hover { background-color: #005BB5 !important; }
 
-/* Messages */
 .messages {
     position: fixed;
     top: 5rem;
@@ -228,7 +218,6 @@ body.dark .calendar-container { background: #1C2526; }
 .message.error { background-color: #dc3545; color: white; }
 .message.info { background-color: #0071E3; color: white; }
 
-/* Dropzone for Timetable Upload */
 .dropzone {
     border: 2px dashed #E8EAED;
     padding: 1rem;
@@ -249,7 +238,6 @@ body.dark .dropzone {
     border-color: #0071E3;
 }
 
-/* Grid and Flex Utilities (Replacing TailwindCSS) */
 .grid { display: grid; }
 .grid-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
 .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -265,7 +253,6 @@ body.dark .dropzone {
 .w-full { width: 100%; }
 .sm\:w-1\/4 { width: 25%; }
 
-/* Responsive Design */
 @media (max-width: 640px) {
     h1 { font-size: 1.5rem; }
     h2 { font-size: 1.25rem; }
@@ -276,6 +263,8 @@ body.dark .dropzone {
     .sidebar { transform: translateX(-100%); }
     .sidebar.active { transform: translateX(0); }
     main { margin-left: 0; }
+    .navbar { margin-left: 0; padding-left: 4rem; }
+    .navbar ul { display: none; }
     .hero { padding: 2rem 1rem; }
     .grid-cols-4 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
     .grid-cols-2 { grid-template-columns: repeat(1, minmax(0, 1fr)); }

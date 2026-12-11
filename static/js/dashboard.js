@@ -1,5 +1,4 @@
 document.addEventListener('DOMContentLoaded', function () {
-    // Sidebar Toggle
     const sidebar = document.querySelector('.sidebar');
     const toggle = document.querySelector('.sidebar-toggle');
     if (toggle && sidebar) {
@@ -9,7 +8,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Messages with SweetAlert
     const messages = document.querySelectorAll('.messages .message');
     messages.forEach(message => {
         const type = message.classList.contains('success') ? 'success' :
@@ -22,7 +20,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Form Validation
     const forms = document.querySelectorAll('form');
     forms.forEach(form => {
         form.addEventListener('submit', function (e) {
@@ -48,7 +45,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Block Filter Auto-Submit (for forms, not dashboard filters)
     const blockFilters = document.querySelectorAll('select[name="block"]');
     blockFilters.forEach(filter => {
         filter.addEventListener('change', function () {
@@ -56,7 +52,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Date and Time Validation
     const dateInputs = document.querySelectorAll('input[type="date"]');
     const timeInputs = document.querySelectorAll('input[type="time"]');
     dateInputs.forEach(input => {
@@ -92,7 +87,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Drag-and-Drop for Timetable Upload
     const dropzone = document.querySelector('.dropzone');
     const fileInput = document.getElementById('fileInput');
     const filePreview = document.getElementById('filePreview');
@@ -122,11 +116,9 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // Dark Mode Toggle
     const darkModeToggle = document.getElementById('darkModeToggle');
     const darkModeIcon = document.getElementById('darkModeIcon');
     if (darkModeToggle) {
-        // Check initial dark mode state from localStorage
         const isDarkMode = localStorage.getItem('darkMode') === 'true';
         document.body.classList.toggle('dark', isDarkMode);
         updateDarkModeIcon(isDarkMode);
@@ -135,7 +127,6 @@ document.addEventListener('DOMContentLoaded', function () {
             const isDark = document.body.classList.toggle('dark');
             localStorage.setItem('darkMode', isDark);
             updateDarkModeIcon(isDark);
-            // Send preference to server to persist in session
             fetch('/toggle-dark-mode/', {
                 method: 'POST',
                 headers: {
@@ -148,11 +139,10 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     function updateDarkModeIcon(isDark) {
         darkModeIcon.innerHTML = isDark
-            ? '<path d="M12 3v2.25m0 13.5V21m-8.25-9h2.25m13.5 0h-2.25m-9-9l2.25 2.25m4.5 4.5l-2.25 2.25m0-9l-2.25 2.25m4.5 4.5l2.25-2.25"></path>' // Sun icon
-            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'; // Moon icon
+            ? '<path d="M12 3v2.25m0 13.5V21m-8.25-9h2.25m13.5 0h-2.25m-9-9l2.25 2.25m4.5 4.5l-2.25 2.25m0-9l-2.25 2.25m4.5 4.5l2.25-2.25"></path>'
+            : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>';
     }
 
-    // Approve/Reject Booking Actions
     function handleBookingAction(bookingId, action) {
         Swal.fire({
             title: 'Processing...',
@@ -190,7 +180,6 @@ document.addEventListener('DOMContentLoaded', function () {
                         statusElement.textContent = action === 'approve' ? 'Approved' : 'Rejected';
                         statusElement.className = `status badge ${action === 'approve' ? 'bg-success' : 'bg-danger'}`;
                     }
-                    // Hide action buttons after approval/rejection
                     const actionsCell = row.querySelector('td:last-child');
                     if (actionsCell) {
                         actionsCell.innerHTML = '';
@@ -221,18 +210,13 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // --- DASHBOARD CHARTS SECTION ---
-
-    // Chart.js chart instances
     let usageChart = null;
     let peakHoursChart = null;
     let mostBookedClassroomsChart = null;
 
-    // Get filter elements
     const blockFilter = document.getElementById('blockFilter');
     const dayFilter = document.getElementById('dayFilter');
 
-    // Utility to get current filter values
     function getFilters() {
         return {
             block: blockFilter ? blockFilter.value : '',
@@ -240,7 +224,6 @@ document.addEventListener('DOMContentLoaded', function () {
         };
     }
 
-    // Utility to build URL with query params
     function buildUrl(url, params) {
         const usp = new URLSearchParams();
         for (const key in params) {
@@ -249,8 +232,8 @@ document.addEventListener('DOMContentLoaded', function () {
         return url + (usp.toString() ? '?' + usp.toString() : '');
     }
 
-    // Classroom Usage Chart
     function loadUsageChart() {
+        if (!document.getElementById('usageChart')) return;
         const { block, day } = getFilters();
         fetch(buildUrl('/admin-dashboard/api/stats/usage/', { block, day }), { credentials: 'same-origin' })
             .then(response => {
@@ -277,12 +260,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             })
             .catch(() => {
-                alert('Failed to load Classroom Usage chart.');
+                console.warn('Failed to load Classroom Usage chart.');
             });
     }
 
-    // Peak Hours Chart
     function loadPeakHoursChart() {
+        if (!document.getElementById('peakHoursChart')) return;
         const { day } = getFilters();
         fetch(buildUrl('/admin-dashboard/api/stats/peakhours/', { day }), { credentials: 'same-origin' })
             .then(response => {
@@ -309,12 +292,12 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             })
             .catch(() => {
-                alert('Failed to load Peak Hours chart.');
+                console.warn('Failed to load Peak Hours chart.');
             });
     }
 
-    // Most Booked Classrooms Chart
     function loadMostBookedClassroomsChart() {
+        if (!document.getElementById('mostBookedClassroomsChart')) return;
         fetch('/admin-dashboard/api/stats/most-booked/', { credentials: 'same-origin' })
             .then(response => {
                 if (!response.ok) throw new Error();
@@ -340,25 +323,21 @@ document.addEventListener('DOMContentLoaded', function () {
                 });
             })
             .catch(() => {
-                alert('Failed to load Most Booked Classrooms chart.');
+                console.warn('Failed to load Most Booked Classrooms chart.');
             });
     }
 
-    // Load all charts
     function loadAllCharts() {
         loadUsageChart();
         loadPeakHoursChart();
         loadMostBookedClassroomsChart();
     }
 
-    // Attach filter change event handlers
     if (blockFilter) blockFilter.addEventListener('change', loadAllCharts);
     if (dayFilter) dayFilter.addEventListener('change', loadAllCharts);
 
-    // Initial load
     loadAllCharts();
 
-    // Utility for CSRF token (used in some fetches above)
     function getCSRFToken() {
         const name = 'csrftoken';
         const cookies = document.cookie.split(';');
