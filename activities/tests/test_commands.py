@@ -6,6 +6,8 @@ from django.test import TestCase
 
 from activities.models import Activity, AllocationRun, Enrolment, Preference
 from activities.services import booking
+from booking.models import Booking as RoomBooking
+from timetable.models import Timetable
 
 from .helpers import make_activity, make_student
 
@@ -23,6 +25,9 @@ class SeedDemoTests(TestCase):
         self.assertEqual(Activity.objects.count(), 12)
         self.assertEqual(User.objects.filter(username__startswith='demo_student').count(), 30)
         self.assertTrue(User.objects.get(username='demo_teacher').is_staff)
+        self.assertTrue(User.objects.get(username='demo_admin').is_superuser)
+        self.assertEqual(Timetable.objects.count(), 12)
+        self.assertTrue(RoomBooking.objects.filter(status='approved').exists())
         self.assertTrue(Preference.objects.exists())
         self.assertTrue(Enrolment.objects.filter(status='confirmed').exists())
         self.assertTrue(Enrolment.objects.filter(status='cancelled').exists())
