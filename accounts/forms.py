@@ -49,7 +49,6 @@ class BookingForm(forms.ModelForm):
     )
 
     def __init__(self, *args, user=None, **kwargs):
-        # the booking view passes the user; the form used to reject it and crash
         self.user = user
         super().__init__(*args, **kwargs)
 

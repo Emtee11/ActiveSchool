@@ -114,7 +114,6 @@ CSRF_TRUSTED_ORIGINS = [origin.strip() for origin in os.getenv("CSRF_TRUSTED_ORI
 SESSION_COOKIE_AGE = 1209600
 SESSION_COOKIE_SECURE = not DEBUG
 CSRF_COOKIE_SECURE = not DEBUG
-# HTTPS redirect and HSTS when DEBUG is off
 SECURE_SSL_REDIRECT = not DEBUG and os.getenv('DJANGO_SECURE_SSL_REDIRECT', 'True').lower() in ('true', '1', 'yes')
 SECURE_HSTS_SECONDS = 0 if DEBUG else int(os.getenv('DJANGO_HSTS_SECONDS', '31536000'))
 

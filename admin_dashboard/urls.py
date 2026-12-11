@@ -15,7 +15,6 @@ urlpatterns = [
     path('occupied-classrooms/', views.occupied_classrooms_view, name='occupied-classrooms'),
     path('export-timetable/', views.export_timetable_csv, name='export-timetable'),
     
-    # API Routes
     path('api/timetables/', views.all_timetables, name='api-timetables'),
     path('api/timetables/add/', views.add_timetable, name='api-add-timetable'),
     path('api/timetables/update/<int:pk>/', views.update_timetable, name='api-update-timetable'),

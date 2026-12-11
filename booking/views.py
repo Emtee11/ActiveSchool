@@ -10,16 +10,13 @@ from .models import Booking
 from .serializers import BookingSerializer
 from .services import save_if_free
 from accounts.utils import is_admin
-from accounts.forms import BookingForm  # Corrected import
+from accounts.forms import BookingForm
 
 @login_required
 def booking_create_view(request):
-    """
-    Handle booking creation with form validation and conflict checking.
-    Only logged-in users can create bookings, with classroom filtering based on user role.
-    """
+    """Create a booking after checking the form and any room conflict."""
     if request.method == 'POST':
-        form = BookingForm(request.POST, user=request.user)  # Pass user for classroom filtering
+        form = BookingForm(request.POST, user=request.user)
         if form.is_valid():
             booking = form.save(commit=False)
             booking.user = request.user
@@ -32,7 +29,7 @@ def booking_create_view(request):
         else:
             messages.error(request, 'Error creating booking. Please check the form.')
     else:
-        form = BookingForm(user=request.user)  # Pass user for initial form
+        form = BookingForm(user=request.user)
     return render(request, 'booking/booking_form.html', {'form': form})
 
 @login_required

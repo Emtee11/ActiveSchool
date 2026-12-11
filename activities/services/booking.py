@@ -6,7 +6,6 @@ from django.utils import timezone
 from ..models import Activity, Enrolment
 from . import notify
 
-
 class BookingError(Exception):
     code = 'booking_error'
     http_status = 400
@@ -15,35 +14,29 @@ class BookingError(Exception):
     def __init__(self, message=None):
         super().__init__(message or self.default_message)
 
-
 class ActivityClosed(BookingError):
     code = 'activity_closed'
     http_status = 409
     default_message = 'This activity is not open for booking.'
-
 
 class NotEligible(BookingError):
     code = 'not_eligible'
     http_status = 403
     default_message = 'You are not eligible for this activity.'
 
-
 class AlreadyEnrolled(BookingError):
     code = 'already_enrolled'
     http_status = 409
     default_message = 'You already have a place or a waiting list position on this activity.'
-
 
 class TimeClash(BookingError):
     code = 'time_clash'
     http_status = 409
     default_message = 'This activity clashes with another one you are attending.'
 
-
 def lock_student(student) -> None:
     # row lock on PostgreSQL; SQLite relies on BEGIN IMMEDIATE
     User.objects.select_for_update().filter(pk=student.pk).first()
-
 
 def claim_seat(activity_id: int) -> bool:
     # a single atomic UPDATE, so only one caller can take the last place
@@ -53,10 +46,8 @@ def claim_seat(activity_id: int) -> bool:
         )
     )
 
-
 def release_seat(activity_id: int) -> None:
     Activity.objects.filter(pk=activity_id, seats_taken__gt=0).update(seats_taken=F('seats_taken') - 1)
-
 
 def check_eligibility(student, activity: Activity) -> None:
     if not activity.is_open:
@@ -72,7 +63,6 @@ def check_eligibility(student, activity: Activity) -> None:
             f'you are in year {profile.year_group}.'
         )
 
-
 def clashing_enrolments(student, activity: Activity):
     return Enrolment.objects.filter(
         student=student,
@@ -81,7 +71,6 @@ def clashing_enrolments(student, activity: Activity):
         activity__start_time__lt=activity.end_time,
         activity__end_time__gt=activity.start_time,
     ).exclude(activity=activity)
-
 
 def book(student, activity_id: int) -> Enrolment:
     try:
@@ -98,7 +87,6 @@ def book(student, activity_id: int) -> Enrolment:
             enrolment = Enrolment.objects.create(
                 activity=activity, student=student, status=Enrolment.Status.WAITLISTED
             )
-            # join the queue, then hand out seats in queue order
             fill_seats(activity.pk, fresh_enrolment_id=enrolment.pk)
     except IntegrityError as exc:
         # lost a race for the unique index
@@ -107,14 +95,12 @@ def book(student, activity_id: int) -> Enrolment:
     notify.booking_result(enrolment)
     return enrolment
 
-
 def fill_seats(activity_id: int, fresh_enrolment_id=None) -> list:
     promoted = []
     with transaction.atomic():
         activity = Activity.objects.get(pk=activity_id)
         if activity.free_seats == 0:
             return promoted
-        # oldest waiting student first
         waiting = Enrolment.objects.filter(
             activity_id=activity_id, status=Enrolment.Status.WAITLISTED
         ).select_related('student', 'activity').order_by('created_at', 'id')
@@ -132,7 +118,6 @@ def fill_seats(activity_id: int, fresh_enrolment_id=None) -> list:
                 continue
             promoted.append(enrolment)
     return promoted
-
 
 def cancel(enrolment_id: int, student=None):
     with transaction.atomic():
@@ -154,7 +139,6 @@ def cancel(enrolment_id: int, student=None):
     notify.promoted(promoted)
     return enrolment, promoted
 
-
 def set_capacity(activity: Activity, capacity: int) -> list:
     if capacity < 1:
         raise BookingError('Capacity must be at least 1.')
@@ -166,7 +150,6 @@ def set_capacity(activity: Activity, capacity: int) -> list:
         promoted = fill_seats(activity.pk)
     notify.promoted(promoted)
     return promoted
-
 
 def audit_seats() -> list:
     problems = []

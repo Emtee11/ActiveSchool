@@ -28,7 +28,6 @@ from classroom.models import Block, Classroom
 from timetable.models import Timetable
 from .forms import EventForm
 
-# --- Serializers ---
 class TimetableSerializer(serializers.ModelSerializer):
     classroom = serializers.PrimaryKeyRelatedField(queryset=Classroom.objects.all())
     teacher = serializers.PrimaryKeyRelatedField(queryset=User.objects.filter(is_staff=True))
@@ -36,7 +35,6 @@ class TimetableSerializer(serializers.ModelSerializer):
         model = Timetable
         fields = '__all__'
 
-# --- Admin Dashboard Views ---
 @user_passes_test(is_admin)
 def admin_dashboard_view(request):
     total_classrooms = Classroom.objects.count()
@@ -134,7 +132,6 @@ def occupied_classrooms_view(request):
     classrooms = Classroom.objects.filter(status='occupied')
     return render(request, 'admin_dashboard/classroom_list.html', {'classrooms': classrooms, 'title': 'Occupied Classrooms'})
 
-# --- API Views ---
 class TimetableUploadView(APIView):
     parser_classes = [MultiPartParser]
     permission_classes = [IsAdminUser]
@@ -223,7 +220,6 @@ def delete_timetable(request, pk):
     except Timetable.DoesNotExist:
         return Response({'error': 'Timetable entry not found'}, status=status.HTTP_404_NOT_FOUND)
 
-# --- CSRF-EXEMPTED DASHBOARD CHART VIEWS ---
 @method_decorator(csrf_exempt, name='dispatch')
 class UsageStatsView(APIView):
     permission_classes = [IsAdminUser]
@@ -378,7 +374,7 @@ def export_timetable_csv(request):
 @user_passes_test(is_admin)
 def classroom_status(request):
     block = request.GET.get('block')
-    day = request.GET.get('day', timezone.now().strftime('%A'))  # Default to today
+    day = request.GET.get('day', timezone.now().strftime('%A'))
     valid_days = [choice[0] for choice in Timetable.DAY_CHOICES]
     if day not in valid_days:
         return Response({'error': f"Invalid day: must be one of {valid_days}"}, status=status.HTTP_400_BAD_REQUEST)

@@ -4,7 +4,7 @@ from django.conf import settings
 from django.conf.urls.static import static
 from accounts.views import home_redirect_view
 from django.contrib.auth import views as auth_views
-from CLASSROOMS.views import toggle_dark_mode  # <-- Add this import
+from CLASSROOMS.views import toggle_dark_mode
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -18,7 +18,7 @@ urlpatterns = [
     path('booking/', include('booking.urls', namespace='booking')),
     path('activities/', include('activities.urls', namespace='activities')),
     path('', home_redirect_view, name='home'),
-    path('toggle-dark-mode/', toggle_dark_mode, name='toggle_dark_mode'),  # <-- Add this line
+    path('toggle-dark-mode/', toggle_dark_mode, name='toggle_dark_mode'),
 ]
 
 if settings.DEBUG:
