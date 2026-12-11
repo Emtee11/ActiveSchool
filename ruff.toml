@@ -1,4 +1,3 @@
-# the defaults catch dead code and real mistakes without churning legacy style
 extend-exclude = [".venv", "venv", "staticfiles", "media"]
 
 [lint]

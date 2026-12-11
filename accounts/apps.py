@@ -5,5 +5,4 @@ class AccountsConfig(AppConfig):
     name = 'accounts'
 
     def ready(self):
-        # registers the profile signals
         import accounts.signals  # noqa: F401
