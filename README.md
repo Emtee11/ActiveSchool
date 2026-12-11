@@ -54,9 +54,10 @@ Open <http://127.0.0.1:8000/login/> and sign in with a demo account
 |---|---|---|
 | `demo_student001` | Student (year 9) | `/activities/`, `/activities/mine/` |
 | `demo_teacher` | Staff | `/activities/manage/` (forecast and allocation) |
+| `demo_admin` | Administrator | `/admin-dashboard/` (charts), `/admin/` |
 
 The Django admin (`/admin/`) and the upstream admin dashboard (`/admin-dashboard/`) need a
-superuser. Create your own with `python manage.py createsuperuser`.
+superuser; `demo_admin` is one. You can also create your own with `python manage.py createsuperuser`.
 
 Try the allocation from the command line (a preview changes nothing):
 

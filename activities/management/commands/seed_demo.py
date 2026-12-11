@@ -10,7 +10,9 @@ from django.utils import timezone
 from activities import synthetic
 from activities.models import Activity, AllocationRun, Enrolment, Preference
 from activities.services import booking
+from booking.models import Booking as RoomBooking
 from classroom.models import Block, Classroom
+from timetable.models import Timetable
 
 DEMO_PASSWORD = 'activeschool-demo'
 HISTORY_WEEKS = 20
@@ -48,6 +50,8 @@ class Command(BaseCommand):
         password = make_password(DEMO_PASSWORD)
         teacher = User.objects.create(username='demo_teacher', password=password, is_staff=True,
                                       email='teacher@activeschool.local')
+        User.objects.create(username='demo_admin', password=password, is_staff=True, is_superuser=True,
+                            email='admin@activeschool.local')
         students = []
         for number in range(1, student_count + 1):
             user = User.objects.create(username=f'demo_student{number:03d}', password=password,
@@ -72,6 +76,18 @@ class Command(BaseCommand):
                 min_year=9 if restricted else 7, max_year=11,
             ))
         return activities
+
+    def create_timetable_and_room_bookings(self, teacher, activities):
+        for activity in activities:
+            Timetable.objects.create(classroom=activity.classroom, teacher=teacher, day=activity.day,
+                                     start_time=activity.start_time, end_time=activity.end_time,
+                                     subject_name=activity.name)
+        rooms = sorted({activity.classroom for activity in activities}, key=lambda room: room.name)
+        today = timezone.localdate()
+        for offset in range(1, 7):
+            RoomBooking.objects.create(user=teacher, classroom=rooms[offset % len(rooms)],
+                                       date=today + timedelta(days=offset), start_time=time(13, 0),
+                                       end_time=time(14, 0), status='approved')
 
     def place_students(self, students, activities, seed):
         cohort, _ = synthetic.make_allocation_problem(len(students), seed=seed, n_activities=ACTIVITY_COUNT,
@@ -98,6 +114,7 @@ class Command(BaseCommand):
         teacher, students = self.create_accounts(student_count)
         capacity = max(6, round(student_count * 2 * 0.8 / ACTIVITY_COUNT))
         activities = self.create_activities(teacher, capacity)
+        self.create_timetable_and_room_bookings(teacher, activities)
         self.create_history(activities, students, seed)
         booked, already_booked = self.place_students(students, activities, seed)
         return [
@@ -106,7 +123,7 @@ class Command(BaseCommand):
             f'{HISTORY_WEEKS} weeks of past demand.',
             f'  {booked} live bookings from {already_booked} students; '
             f'{student_count - already_booked} students have submitted ranked choices.',
-            f'  Log in as demo_teacher or demo_student001 with password "{DEMO_PASSWORD}".',
+            f'  Log in as demo_admin, demo_teacher or demo_student001 with password "{DEMO_PASSWORD}".',
             '  Try: python manage.py allocate_activities --method optimal',
         ]
 
