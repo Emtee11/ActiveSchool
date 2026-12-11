@@ -1,12 +1,9 @@
 {% load static %}
 
-<!-- Top Navbar -->
 <nav class="navbar">
     <div class="container mx-auto flex justify-between items-center py-4">
-        <!-- Brand/Logo -->
         <a href="{% url 'home' %}" class="text-2xl font-bold">Classroom Booking</a>
 
-        <!-- Navigation Links -->
         <ul class="flex space-x-6 items-center">
             <li><a href="{% url 'home' %}" class="hover:text-blue-600">Home</a></li>
             {% if user.is_authenticated %}
@@ -37,7 +34,6 @@
     </div>
 </nav>
 
-<!-- Sidebar -->
 <nav class="sidebar">
     <ul class="mt-12">
         <li><a href="{% url 'home' %}" class="{% if request.path == '/' %}active{% endif %}">🏠 Home</a></li>

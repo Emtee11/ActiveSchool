@@ -1,4 +1,3 @@
-// Utility Functions for API and UI
 
 function formatDate(dateStr) {
     const date = new Date(dateStr);
@@ -32,7 +31,6 @@ function makeApiRequest(url, method = 'GET', body = null) {
         });
 }
 
-// Debounce Utility for Input Events
 function debounce(func, wait) {
     let timeout;
     return function (...args) {

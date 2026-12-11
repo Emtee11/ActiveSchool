@@ -7,7 +7,6 @@
 <div class="container mx-auto p-6">
     <h1 class="text-3xl font-bold mb-6">Admin Dashboard</h1>
 
-    <!-- Filters -->
     <div class="mb-6 flex flex-wrap space-x-4">
         <div class="w-full sm:w-1/4">
             <label for="blockFilter" class="block mb-1">Block</label>
@@ -29,7 +28,6 @@
         </div>
     </div>
 
-    <!-- Status Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
         <div class="card">
             <h3>Pending Bookings</h3>
@@ -59,7 +57,6 @@
         </div>
     </div>
 
-    <!-- Charts -->
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div class="card">
             <h3>Classroom Usage</h3>
@@ -75,7 +72,6 @@
         </div>
     </div>
 
-    <!-- Upload Timetable -->
     <div class="card">
         <h3>Upload Timetable</h3>
         <form id="uploadForm" action="{% url 'admin_dashboard:upload-timetable' %}" method="post" enctype="multipart/form-data">
@@ -89,9 +85,4 @@
         </form>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-<script src="{% static 'js/dashboard.js' %}"></script>
 {% endblock %}

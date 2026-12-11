@@ -30,7 +30,6 @@ document.addEventListener('DOMContentLoaded', function () {
             .catch(error => handleError(error, ctx.id, `Failed to load ${label.toLowerCase()}.`));
     }
 
-    // Usage Chart with Block Filter
     if (ctxUsage) {
         const blockFilter = document.getElementById('blockFilter');
         function fetchUsage() {
@@ -46,12 +45,10 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     }
 
-    // Peak Hours Chart
     if (ctxPeak) {
         updateChart(ctxPeak, '/admin-dashboard/api/stats/peakhours/', 'line', 'Peak Hours');
     }
 
-    // Active Faculty Chart
     if (ctxFaculty) {
         updateChart(ctxFaculty, '/admin-dashboard/api/stats/faculty/', 'bar', 'Faculty Activity');
     }
